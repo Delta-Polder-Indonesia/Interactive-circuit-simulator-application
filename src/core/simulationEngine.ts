@@ -1,0 +1,236 @@
+import { getPins } from "../components-catalog";
+import type {
+  CircuitComponent,
+  DiodeStates,
+  Netlist,
+  ReactiveState,
+  SimulationState,
+  SimulationWarning,
+  StepResult,
+  WaveformPoint,
+  Wire,
+} from "../types";
+import { solveStep } from "./mnaMatrix";
+import { buildNetlist } from "./netlistBuilder";
+import { commitReactiveState, createReactiveState } from "./transientModel";
+import { computeWireCurrents } from "./wireCurrents";
+
+type Listener = () => void;
+type SampleListener = (point: WaveformPoint) => void;
+
+/** dt sangat kecil: mengevaluasi kondisi sesaat tanpa memajukan waktu. */
+const PROBE_DT = 1e-7;
+const MAX_STEPS_PER_FRAME = 2000;
+const UI_INTERVAL_MS = 80;
+
+const EMPTY_STATE: SimulationState = {
+  time: 0,
+  error: null,
+  pinVoltages: {},
+  readings: {},
+  wireCurrents: {},
+  warnings: [],
+  nodeCount: 0,
+};
+
+export class SimulationEngine {
+  private netlist: Netlist = buildNetlist([], []);
+  private wires: Wire[] = [];
+  private groundPins = new Set<string>();
+  private elementPins: Record<string, readonly [string, string]> = {};
+  private reactive: ReactiveState = createReactiveState();
+  private diodes: DiodeStates = {};
+  private time = 0;
+  private dt = 0.001;
+  private speed = 1;
+  private frame: number | null = null;
+  private lastFrameAt = 0;
+  private lastUiAt = 0;
+  private accumulator = 0;
+  private sampleInterval = 0.01;
+  private lastSampleTime = -Infinity;
+  private state: SimulationState = EMPTY_STATE;
+  private reportedError: string | null = null;
+  private listeners = new Set<Listener>();
+  private sampleListeners = new Set<SampleListener>();
+  private resetListeners = new Set<Listener>();
+
+  /** Keadaan terbaru (diperbarui tiap frame). */
+  getState = (): SimulationState => this.state;
+
+  subscribe = (listener: Listener): (() => void) => {
+    this.listeners.add(listener);
+    return () => this.listeners.delete(listener);
+  };
+
+  onSample(listener: SampleListener): () => void {
+    this.sampleListeners.add(listener);
+    return () => this.sampleListeners.delete(listener);
+  }
+
+  onReset(listener: Listener): () => void {
+    this.resetListeners.add(listener);
+    return () => this.resetListeners.delete(listener);
+  }
+
+  setSampleInterval(seconds: number): void {
+    this.sampleInterval = seconds;
+  }
+
+  setTimeStep(dt: number): void {
+    this.dt = dt;
+    this.accumulator = 0;
+  }
+
+  setSpeed(speed: number): void {
+    this.speed = speed;
+  }
+
+  setCircuit(components: CircuitComponent[], wires: Wire[]): void {
+    this.netlist = buildNetlist(components, wires);
+    this.wires = wires;
+    this.groundPins = new Set();
+    this.elementPins = {};
+    for (const component of components) {
+      const pins = getPins(component);
+      if (component.type === "ground") this.groundPins.add(pins[0].key);
+      else this.elementPins[component.id] = [pins[0].key, pins[1].key];
+    }
+    const alive = new Set(components.map((c) => c.id));
+    for (const record of [this.reactive.capacitorVoltage, this.reactive.inductorCurrent, this.diodes]) {
+      for (const id of Object.keys(record)) if (!alive.has(id)) delete record[id];
+    }
+    this.evaluate();
+  }
+
+  play(): void {
+    if (this.frame !== null) return;
+    this.lastFrameAt = performance.now();
+    this.frame = requestAnimationFrame(this.loop);
+  }
+
+  pause(): void {
+    if (this.frame !== null) cancelAnimationFrame(this.frame);
+    this.frame = null;
+    this.accumulator = 0;
+    this.notify();
+  }
+
+  step(): void {
+    const result = this.advance();
+    this.publish(result);
+    this.notify();
+  }
+
+  reset(): void {
+    this.time = 0;
+    this.accumulator = 0;
+    this.reactive = createReactiveState();
+    this.diodes = {};
+    this.lastSampleTime = -Infinity;
+    this.resetListeners.forEach((listener) => listener());
+    this.evaluate();
+    this.emitSample();
+  }
+
+  private loop = (now: number): void => {
+    const elapsed = Math.min(0.05, Math.max(0, (now - this.lastFrameAt) / 1000));
+    this.lastFrameAt = now;
+    this.accumulator += elapsed * this.speed;
+    const due = Math.floor(this.accumulator / this.dt);
+    const steps = Math.min(due, MAX_STEPS_PER_FRAME);
+    this.accumulator = due > steps ? 0 : this.accumulator - steps * this.dt;
+
+    let result: StepResult | null = null;
+    for (let i = 0; i < steps; i++) {
+      result = this.advance();
+      if (!result.ok) break;
+    }
+    if (result) this.publish(result);
+    if (now - this.lastUiAt >= UI_INTERVAL_MS) {
+      this.lastUiAt = now;
+      this.notify();
+    }
+    this.frame = requestAnimationFrame(this.loop);
+  };
+
+  private advance(): StepResult {
+    const result = solveStep(this.netlist, this.reactive, this.diodes, this.dt);
+    if (!result.ok) return result;
+    const currents = Object.fromEntries(Object.entries(result.readings).map(([id, r]) => [id, r.current]));
+    commitReactiveState(this.netlist.elements, result.nodeVoltages, currents, this.reactive);
+    this.diodes = result.diodeStates;
+    this.time += this.dt;
+    if (this.time - this.lastSampleTime >= this.sampleInterval - 1e-9) {
+      this.publish(result);
+      this.emitSample();
+    }
+    return result;
+  }
+
+  private evaluate(): void {
+    this.publish(solveStep(this.netlist, this.reactive, this.diodes, PROBE_DT));
+    this.notify();
+  }
+
+  private publish(result: StepResult): void {
+    const nodeCount = this.netlist.nodes.length;
+    if (!result.ok) {
+      if (this.reportedError !== result.message) console.error(`[simulasi] ${result.message}`);
+      this.reportedError = result.message;
+      this.state = { ...EMPTY_STATE, time: this.time, error: result.message, nodeCount };
+      return;
+    }
+    this.reportedError = null;
+    const pinVoltages: Record<string, number> = {};
+    for (const [key, node] of Object.entries(this.netlist.pinNode)) pinVoltages[key] = result.nodeVoltages[node];
+    this.state = {
+      time: this.time,
+      error: null,
+      pinVoltages,
+      readings: result.readings,
+      wireCurrents: computeWireCurrents(
+        this.netlist,
+        this.wires,
+        result.readings,
+        this.groundPins,
+        this.elementPins,
+      ),
+      warnings: this.collectWarnings(result),
+      nodeCount,
+    };
+  }
+
+  private collectWarnings(result: Extract<StepResult, { ok: true }>): SimulationWarning[] {
+    const warnings: SimulationWarning[] = [];
+    if (this.netlist.elements.length > 0 && !this.netlist.hasGround) {
+      warnings.push({ componentId: null, message: "Belum ada Ground; referensi 0 V dipilih otomatis." });
+    }
+    if (!result.converged) {
+      warnings.push({ componentId: null, message: "Status dioda tidak konvergen pada langkah ini." });
+    }
+    for (const element of this.netlist.elements) {
+      const reading = result.readings[element.id];
+      if (reading.overCurrent) {
+        warnings.push({
+          componentId: element.id,
+          message: `${element.label}: arus melebihi batas aman. Tambahkan atau perbesar resistor seri.`,
+        });
+      } else if (Math.abs(reading.current) > 5) {
+        warnings.push({ componentId: element.id, message: `${element.label}: arus sangat besar (hubung singkat?).` });
+      }
+    }
+    return warnings;
+  }
+
+  private emitSample(): void {
+    if (this.state.error) return;
+    this.lastSampleTime = this.time;
+    const { time, pinVoltages, readings, wireCurrents } = this.state;
+    this.sampleListeners.forEach((listener) => listener({ time, pinVoltages, readings, wireCurrents }));
+  }
+
+  private notify(): void {
+    this.listeners.forEach((listener) => listener());
+  }
+}
