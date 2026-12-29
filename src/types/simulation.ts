@@ -8,6 +8,8 @@ export interface ComponentReading {
   overCurrent: boolean;
   /** Khusus sekring: true bila sudah putus. */
   blown?: boolean;
+  /** Khusus kapasitor: true bila tegangan melebihi rating tegangan maksimumnya. */
+  overVoltage?: boolean;
   /**
    * Arus yang masuk komponen pada tiap pin (kunci pin -> arus masuk).
    * Bila ada, dipakai untuk injeksi arus kabel per pin (mis. transformator).

@@ -25,11 +25,13 @@ const THERMISTOR_FIELDS = [
   { key: "beta", label: "Beta (β)", unit: "K", min: 500, max: 10000, scale: "linear" },
 ] as const;
 const CAP_FIELDS = [
-  { key: "capacitance", label: "Kapasitansi", unit: "F", min: 1e-9, max: 1e-2, scale: "log" },
+  { key: "capacitance", label: "Kapasitansi", unit: "µF", min: 1e-9, max: 1e-2, scale: "log", unitFactor: 1e-6 },
+  { key: "voltageRating", label: "Rating tegangan maksimum", unit: "V", min: 1, max: 1000, scale: "log" },
   { key: "initialVoltage", label: "Tegangan awal (berlaku saat Reset)", unit: "V", min: -24, max: 24, scale: "linear" },
 ] as const;
 const VARCAP_FIELDS = [
-  { key: "capacitance", label: "Kapasitansi", unit: "F", min: 1e-9, max: 1e-2, scale: "log" },
+  { key: "capacitance", label: "Kapasitansi", unit: "µF", min: 1e-9, max: 1e-2, scale: "log", unitFactor: 1e-6 },
+  { key: "voltageRating", label: "Rating tegangan maksimum", unit: "V", min: 1, max: 1000, scale: "log" },
 ] as const;
 const IND_FIELDS = [
   { key: "inductance", label: "Induktansi", unit: "H", min: 1e-6, max: 1000, scale: "log" },
@@ -142,7 +144,9 @@ function capacitorVariant<K extends ComponentType>(
   return {
     type, name, category: "Kapasitor", prefix, description,
     pins: TWO_PIN_HORIZONTAL("+", "−"),
-    defaultProps: variable ? { capacitance: 1000e-6 } : { capacitance: 1000e-6, initialVoltage: 0 },
+    defaultProps: variable
+      ? { capacitance: 1000e-6, voltageRating: 50 }
+      : { capacitance: 1000e-6, initialVoltage: 0, voltageRating: 25 },
     defaultRotation: 0,
     fields: variable ? [...VARCAP_FIELDS] : [...CAP_FIELDS],
     summary: (p: { capacitance: number }) => formatSI(p.capacitance, "F"),
@@ -434,12 +438,13 @@ export const capacitorCurved = capacitorVariant("capacitorCurved", "Kapasitor (p
   }, false);
 
 export const capacitorPolarized = capacitorVariant("capacitorPolarized", "Kapasitor Polar", "C",
-  "Kapasitor elektrolit: pelat lengkung bertanda +", (ctx, style) => {
+  "Kapasitor elektrolit: pelat lengkung dengan tanda kaki + dan −", (ctx, style) => {
     line(ctx, [[-40, 0], [-5, 0]], style.leadA);
     line(ctx, [[5, 0], [40, 0]], style.leadB);
     line(ctx, [[-5, -14], [-5, 14]], style.ink);
     curvedPlate(ctx, 5, 10, style.ink);
     symbolText(ctx, "+", -17, -14, 13, style.ink);
+    symbolText(ctx, "−", 17, -14, 13, style.ink);
   }, false);
 
 export const capacitorTwin = capacitorVariant("capacitorTwin", "Kapasitor (pelat tebal)", "C",
@@ -467,7 +472,7 @@ export const capacitorPolarizedAlt = capacitorVariant("capacitorPolarizedAlt", "
   }, false);
 
 export const capacitorFilled = capacitorVariant("capacitorFilled", "Kapasitor (pelat arsir)", "C",
-  "Kapasitor dengan pelat arsir bertanda +", (ctx, style) => {
+  "Kapasitor dengan pelat arsir bertanda kaki + dan −", (ctx, style) => {
     line(ctx, [[-40, 0], [-5, 0]], style.leadA);
     line(ctx, [[9, 0], [40, 0]], style.leadB);
     line(ctx, [[-5, -14], [-5, 14]], style.ink);
@@ -478,6 +483,7 @@ export const capacitorFilled = capacitorVariant("capacitorFilled", "Kapasitor (p
     ctx.strokeStyle = style.paper;
     for (const y of [-8, 0, 8]) line(ctx, [[3, y + 4], [9, y - 4]], style.paper);
     symbolText(ctx, "+", -16, -15, 13, style.ink);
+    symbolText(ctx, "−", 17, -15, 13, style.ink);
   }, false);
 
 export const capacitorFeedthrough = capacitorVariant("capacitorFeedthrough", "Kapasitor Feedthrough", "C",
@@ -565,6 +571,12 @@ function variableCapDraw(curved: boolean, ax0: number, ay0: number, ax1: number,
       line(ctx, [[5, -14], [5, 14]], style.ink);
     }
     diagArrow(ctx, ax0, ay0, ax1, ay1, style.ink, knob);
+    if (curved) {
+      // Elektrolit variabel: tandai kaki + (kiri atas) dan − (kanan bawah),
+      // menghindari ujung panah diagonal.
+      symbolText(ctx, "+", -17, -15, 13, style.ink);
+      symbolText(ctx, "−", 17, 17, 13, style.ink);
+    }
   };
 }
 

@@ -12,14 +12,17 @@ interface FieldProps {
   min: number;
   max: number;
   scale: "linear" | "log";
+  unitFactor?: number;
   onChange: (value: number) => void;
 }
 
 const SLIDER_STEPS = 1000;
 
-function NumberField({ label, unit, value, min, max, scale, onChange }: FieldProps) {
+function NumberField({ label, unit, value, min, max, scale, unitFactor = 1, onChange }: FieldProps) {
   const [draft, setDraft] = useState<string | null>(null);
-  const shown = formatSI(value, "").trim();
+  // Tampilan dalam satuan `unit` (mis. µF); nilai internal tetap satuan dasar.
+  const shown =
+    unitFactor === 1 ? formatSI(value, "").trim() : String(Number((value / unitFactor).toPrecision(6)));
   const invalid = draft !== null && !isValid(parseSI(draft));
 
   function isValid(n: number | null): n is number {
@@ -52,8 +55,11 @@ function NumberField({ label, unit, value, min, max, scale, onChange }: FieldPro
           onKeyDown={(e) => e.key === "Enter" && e.currentTarget.blur()}
           onChange={(e) => {
             setDraft(e.target.value);
+            // Angka polos dibaca dalam satuan tampilan (µF); teks berawalan/berakhiran satuan dibaca SI penuh (mis. 4.7u, 4.7uF).
             const parsed = parseSI(e.target.value);
-            if (isValid(parsed)) onChange(parsed);
+            const hasLetter = /[a-zA-Zµ]/.test(e.target.value);
+            const stored = parsed === null ? null : hasLetter || unitFactor === 1 ? parsed : parsed * unitFactor;
+            if (isValid(stored)) onChange(stored);
           }}
         />
         <span className="border-l border-zinc-300 bg-zinc-50 px-2 py-1 text-sm text-zinc-500">{unit}</span>
@@ -133,6 +139,7 @@ function ComponentFields<K extends ComponentType>({ type, id, props }: { type: K
             min={field.min}
             max={field.max}
             scale={field.scale}
+            unitFactor={field.unitFactor}
             value={props[field.key] as number}
             onChange={(v) => circuitActions.updateProps<K>(id, { [field.key]: v } as Partial<ComponentPropsMap[K]>)}
           />
@@ -186,6 +193,7 @@ function ComponentPanel({ component }: { component: CircuitComponent }) {
           {component.type === "fuse" && (
             <Reading label="Kondisi" value={reading.blown ? "Putus" : "Utuh"} />
           )}
+          {reading.overVoltage && <Reading label="Kondisi" value="Tegangan berlebih!" />}
         </div>
       )}
 
