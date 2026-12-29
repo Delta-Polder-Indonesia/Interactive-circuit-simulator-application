@@ -110,11 +110,13 @@ export default function App() {
               searchOpen={searchOpen}
               onCollapse={() => setOpen("left", false)}
             />
-            {leftTab === "komponen" ? (
+            {leftTab === "komponen" && (
               <ComponentPalette searchOpen={searchOpen} onSearchClose={() => setSearchOpen(false)} />
-            ) : (
-              <PresetSelector />
             )}
+            {/* Tetap terpasang agar sirkuit contoh pertama tetap dimuat saat aplikasi dibuka. */}
+            <div className={leftTab === "contoh" ? "flex min-h-0 flex-1 flex-col" : "hidden"}>
+              <PresetSelector />
+            </div>
           </div>
         ) : (
           <CollapsedStrip side="left" label="Tampilkan panel komponen" onOpen={() => setOpen("left", true)} />
