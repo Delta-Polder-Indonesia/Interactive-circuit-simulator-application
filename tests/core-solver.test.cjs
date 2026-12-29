@@ -1,6 +1,8 @@
 const test = require("node:test");
 const assert = require("node:assert/strict");
 const { solveStep } = require("../.test-dist/core/mnaMatrix.js");
+const { buildNetlist } = require("../.test-dist/core/netlistBuilder.js");
+const { createComponent } = require("../.test-dist/components-catalog/index.js");
 
 function solve(elements, nodeCount, controlled = {}, diodes = {}) {
   return solveStep(
@@ -88,6 +90,7 @@ test("autotransformer common terminal sums primary and secondary pin currents", 
   assert.ok(Object.hasOwn(pins, "auto:common"));
   near(pins["auto:common"], -result.readings.auto.current - pins["auto:tap"], 1e-7);
   near(Object.values(pins).reduce((sum, value) => sum + value, 0), 0, 1e-7);
+  near(result.readings.auto.power, 0, 1e-5);
 });
 
 test("normally-on N-channel JFET model cuts off below negative pinch-off", () => {
@@ -114,4 +117,50 @@ test("normally-on N-channel JFET model cuts off below negative pinch-off", () =>
   assert.equal(off.converged, true);
   assert.equal(Boolean(off.switchStates.controlled.jfet), false);
   near(off.readings.jfet.current, 0, 1e-7);
+});
+
+test("new catalog components map to the intended electrical netlist models", () => {
+  const component = (type, id, props = {}) =>
+    createComponent(type, id, id, { x: 100, y: 100 }, 0, props);
+  const one = (type, props) => {
+    const netlist = buildNetlist([component(type, type, props)], []);
+    assert.equal(netlist.elements.length, 1, `${type} should create exactly one netlist element`);
+    return netlist.elements[0];
+  };
+
+  const schottky = one("schottkyDiode");
+  assert.equal(schottky.kind, "diode");
+  assert.ok(schottky.maxCurrent > 0);
+
+  const tvs = one("tvsDiode");
+  assert.equal(tvs.kind, "diode");
+  assert.equal(tvs.breakdownVoltage, 18);
+  assert.equal(tvs.maxCurrent, null);
+
+  const vccs = one("vccs");
+  assert.equal(vccs.kind, "vccs");
+  assert.ok(Number.isInteger(vccs.controlP));
+  assert.ok(Number.isInteger(vccs.controlN));
+  assert.ok(vccs.transconductance > 0);
+
+  for (const type of ["jfetN", "jfetP", "igbtN"]) {
+    const device = one(type);
+    assert.equal(device.kind, "controlledSwitch");
+    assert.ok(Number.isInteger(device.controlA));
+    assert.ok(Number.isInteger(device.controlB));
+    assert.ok(device.onResistance > 0);
+  }
+
+  for (const type of ["transformerAirCore", "transformerFerrite", "transformerToroidal", "transformerThreePhase"]) {
+    const transformer = one(type);
+    assert.equal(transformer.kind, "transformer");
+    assert.notEqual(transformer.a, transformer.b);
+    assert.notEqual(transformer.c, transformer.d);
+  }
+
+  const autotransformer = one("autotransformer");
+  assert.equal(autotransformer.kind, "transformer");
+  assert.equal(autotransformer.b, autotransformer.d);
+  assert.equal(autotransformer.pinB, autotransformer.pinD);
+  assert.equal(autotransformer.turnsRatio, 0.5);
 });
