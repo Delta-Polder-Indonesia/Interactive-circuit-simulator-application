@@ -26,6 +26,16 @@ export function getWirePath(from: Point, to: Point, bend: WireBend): Point[] {
   return [from, corner, to];
 }
 
+/** Rute dari daftar titik jangkar: tiap ruas dibuat siku-siku. Ruas pertama memakai `bend`, ruas berikutnya horizontal dulu. */
+export function getRoutePath(anchors: Point[], bend: WireBend): Point[] {
+  const path: Point[] = [anchors[0]];
+  for (let i = 1; i < anchors.length; i++) {
+    const segment = getWirePath(anchors[i - 1], anchors[i], i === 1 ? bend : "hv");
+    path.push(...segment.slice(1));
+  }
+  return path;
+}
+
 export function drawWire(ctx: CanvasRenderingContext2D, path: Point[], color: string, selected: boolean): void {
   const trace = () => {
     ctx.beginPath();
