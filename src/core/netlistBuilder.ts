@@ -762,5 +762,46 @@ export function buildNetlist(components: CircuitComponent[], wires: Wire[]): Net
     elements.push(...toElements(component, pins, nodeOf));
   }
 
+  resolveAdjustableRegulators(pinsByComponent.map((entry) => entry.component), elements, pinNode);
+
   return { nodes, elements, pinNode, hasGround: groundPins.length > 0 };
+}
+
+/** Tegangan referensi internal LM317 (V). */
+const LM317_VREF = 1.25;
+
+/** Resistansi paralel semua resistor langsung antara dua node (null bila tidak ada). */
+function parallelResistance(elements: NetlistElement[], n1: number, n2: number): number | null {
+  let conductance = 0;
+  let found = false;
+  for (const element of elements) {
+    if (element.kind !== "resistor" || element.a === element.b) continue;
+    if (!((element.a === n1 && element.b === n2) || (element.a === n2 && element.b === n1))) continue;
+    conductance += 1 / element.resistance;
+    found = true;
+  }
+  return found && conductance > 0 ? 1 / conductance : null;
+}
+
+/**
+ * LM317 (adjustable): output dipasang antara OUT dan ground, dengan target
+ * Vout = 1,25 × (1 + R2/R1). R1 adalah resistor antara OUT dan ADJ; R2 adalah
+ * resistor antara ADJ dan ground (mis. bagian potensiometer). Arus ADJ diabaikan.
+ * Tanpa R1, output memakai outputVoltage (1,25 V).
+ */
+function resolveAdjustableRegulators(components: CircuitComponent[], elements: NetlistElement[], pinNode: Record<string, number>): void {
+  for (const component of components) {
+    if (component.type !== "voltageRegulatorAdjustable") continue;
+    const element = elements.find((e) => e.id === component.id);
+    if (!element || element.kind !== "vcvs") continue;
+    const outNode = pinNode[`${component.id}:out`];
+    const adjNode = pinNode[`${component.id}:adj`];
+    const r1 = parallelResistance(elements, outNode, adjNode);
+    const r2 = adjNode === 0 ? 0 : parallelResistance(elements, adjNode, 0) ?? 0;
+    // Sisi referensi adalah ground (node 0); pin ADJ tidak menarik arus dari regulator.
+    element.b = 0;
+    element.controlN = 0;
+    element.pinB = `${component.id}:ref`;
+    if (r1 !== null) element.saturationVoltage = LM317_VREF * (1 + r2 / r1);
+  }
 }

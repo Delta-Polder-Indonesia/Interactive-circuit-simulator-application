@@ -1357,8 +1357,12 @@ function regulatorVariant<K extends ComponentType>(
     ],
     defaultProps: { outputVoltage: defaultVoltage },
     defaultRotation: 0,
-    fields: [...REGULATOR_FIELDS],
-    summary: (p: { outputVoltage: number }) => (negative ? `−${formatSI(p.outputVoltage, "V")}` : formatSI(p.outputVoltage, "V")),
+    // LM317 (adjustable): tegangan output dihitung dari R1 (OUT–ADJ) dan R2 (ADJ–GND), tidak diatur manual.
+    fields: bottomId === "adj" ? [] : [...REGULATOR_FIELDS],
+    summary: (p: { outputVoltage: number }) =>
+      bottomId === "adj"
+        ? "Vout = 1,25 × (1 + R2/R1)"
+        : negative ? `−${formatSI(p.outputVoltage, "V")}` : formatSI(p.outputVoltage, "V"),
     draw: (ctx: CanvasRenderingContext2D, _p: unknown, style: SymbolStyle) => regulatorDraw(tag, bottomLabel)(ctx, style),
   } as unknown as ComponentDefinition<K>;
 }
@@ -1367,8 +1371,8 @@ export const voltageRegulator = regulatorVariant("voltageRegulator", "IC Voltage
   "IC regulator tegangan tetap (mis. 7805): output dijaga pada tegangan pilihan selama Vin cukup; bila Vin kurang, output mengikuti Vin (dropout). Hubungkan pin GND ke ground",
   "gnd", "Ground", "GND", 5, false);
 export const voltageRegulatorAdjustable = regulatorVariant("voltageRegulatorAdjustable", "IC Voltage Regulator (Adjustable)", "LM317",
-  "IC regulator tegangan adjustable (mis. LM317): atur tegangan output lewat inspector; hubungkan ADJ ke ground atau ke pembagi resistor dari output",
-  "adj", "Adjust", "ADJ", 3.3, false);
+  "IC regulator adjustable (LM317): Vout = 1,25 V × (1 + R2/R1). Pasang R1 antara OUT dan ADJ, lalu R2 (atau potensiometer) antara ADJ dan ground. Tanpa R1, output memakai 1,25 V",
+  "adj", "Adjust", "ADJ", 1.25, false);
 export const voltageRegulatorNegative = regulatorVariant("voltageRegulatorNegative", "IC Voltage Regulator (Negatif)", "79xx",
   "IC regulator tegangan negatif tetap (mis. 79xx): output negatif dijaga selama Vin cukup negatif. Hubungkan pin GND ke ground",
   "gnd", "Ground", "GND", 5, true);

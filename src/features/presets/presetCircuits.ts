@@ -193,46 +193,52 @@ export const PRESETS: readonly PresetCircuit[] = [
     id: "psu",
     name: "Power Supply Variabel (LM317)",
     lesson:
-      "Trafo 220 V AC turun ke 12 V AC, disearahkan jembatan D1-D4, diratakan C1 1000 µF, lalu LM317 menjaga V Output. Di simulator tegangan output diatur dari Inspector (field Tegangan output); R1 dan R2 tidak mengubah tegangan di model ini.",
+      "Trafo 220 V AC turun ke 12 V AC, disearahkan jembatan D1-D4, diratakan C1 1000 µF, lalu LM317 menghasilkan V Output = 1,25 V × (1 + R2/R1). Putar potensiometer R2 untuk mengubah tegangan output; tanpa R1 output 1,25 V.",
     probe: { kind: "node", pin: { componentId: "psu-U1", pinId: "out" } },
     build() {
       const b = builder("psu");
-      // Sisi primer (220 V AC, puncak 311 V, 50 Hz) dan trafo 220:12.
-      b.add("acVoltageSource", "VAC1", 0, 0, 90, { amplitude: 311, frequency: 50 });
-      b.add("fuse", "F1", 5, -5, 0, { rating: 2 });
-      b.add("switch", "S1", 10, -5, 0, { closed: true });
-      b.add("transformer", "TR1", 16, 0, 0, { primaryTurns: 220, secondaryTurns: 12, turnsRatio: 12 / 220 });
-      // Jembatan dioda: D1/D2 ke rel positif (P), D3/D4 dari rel negatif (N).
-      b.add("diode", "D1", 22, -3);
-      b.add("diode", "D2", 30, -3);
-      b.add("diode", "D3", 22, 3);
-      b.add("diode", "D4", 30, 3);
-      b.add("capacitor", "C1", 36, 0, 90, { capacitance: 1000e-6, voltageRating: 25 });
-      b.add("voltageRegulatorAdjustable", "U1", 42, 0, 0, { outputVoltage: 12 });
-      b.add("resistor", "R1", 48, 0, 90, { resistance: 330 });
-      b.add("potentiometer", "R2", 42, 6, 0, { totalResistance: 10000, position: 50 });
-      b.add("ground", "GND1", 0, 6);
-      b.add("ground", "GND2", 26, 9);
+      // Input: 220 V AC (puncak 311 V, 50 Hz) → sekring F1 2 A → saklar S1.
+      b.add("acVoltageSource", "VAC1", 0, -2, 90, { amplitude: 311, frequency: 50 });
+      b.add("fuse", "F1", 6, -8, 0, { rating: 2 });
+      b.add("switch", "S1", 12, -8, 0, { closed: true });
+      // Trafo step-down 220:12 (primer kiri, sekunder kanan).
+      b.add("transformer", "TR1", 20, 0, 0, { primaryTurns: 220, secondaryTurns: 12, turnsRatio: 12 / 220 });
+      // Jembatan dioda: D1/D2 ke rel positif (kanan atas), D3/D4 dari rel negatif (kiri bawah).
+      b.add("diode", "D1", 32, -4, 0);
+      b.add("diode", "D2", 36, 0, 270);
+      b.add("diode", "D3", 28, 0, 270);
+      b.add("diode", "D4", 32, 4, 0);
+      // Filter C1 1000 µF / 25 V (+ di atas).
+      b.add("capacitor", "C1", 42, 0, 90, { capacitance: 1000e-6, voltageRating: 25 });
+      // LM317: IN kiri atas, OUT kanan atas, ADJ bawah.
+      b.add("voltageRegulatorAdjustable", "U1", 50, -2, 0);
+      // R1 330 Ω dari OUT ke ADJ (vertikal di kanan).
+      b.add("resistor", "R1", 56, -1, 90, { resistance: 330 });
+      // R2: potensiometer 10 kΩ dari ADJ ke ground (vertikal).
+      b.add("potentiometer", "R2", 50, 5, 90, { totalResistance: 10000, position: 20 });
+      b.add("ground", "GND1", 9, 5);
+      b.add("ground", "GND2", 40, 10);
+      // Input AC ke primer, dan ground primer.
       b.wire("VAC1.a", "F1.a", "vh");
       b.wire("F1.b", "S1.a");
       b.wire("S1.b", "TR1.p1");
       b.wire("VAC1.b", "GND1.g");
       b.wire("TR1.p2", "GND1.g");
-      // Sekunder 12 V AC ke jembatan.
+      // Sekunder 12 V AC ke sudut jembatan.
       b.wire("TR1.s1", "D1.a");
       b.wire("TR1.s1", "D3.k");
       b.wire("TR1.s2", "D2.a");
       b.wire("TR1.s2", "D4.k");
-      // Rel positif (P) dan negatif (N) DC.
+      // Rel positif (+) dan negatif (0 V DC).
       b.wire("D1.k", "D2.k");
       b.wire("D1.k", "C1.a");
       b.wire("C1.a", "U1.in");
       b.wire("D3.a", "GND2.g");
       b.wire("D4.a", "GND2.g");
       b.wire("C1.b", "GND2.g");
-      // Regulator, R1 (out-adj), dan potensiometer R2 (adj-ground).
+      // Regulator: OUT → R1 → ADJ, ADJ → R2 → ground.
       b.wire("U1.out", "R1.a");
-      b.wire("U1.adj", "R1.b");
+      b.wire("R1.b", "U1.adj");
       b.wire("U1.adj", "R2.a");
       b.wire("R2.w", "GND2.g");
       b.wire("R2.b", "GND2.g");
