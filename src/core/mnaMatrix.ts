@@ -458,7 +458,9 @@ export function solveStep(
       readings[element.id] = {
         voltage,
         current: Math.abs(primaryCurrent) < CURRENT_NOISE_FLOOR ? 0 : primaryCurrent,
-        power: voltage * primaryCurrent,
+        // Komponen dua-port: daya total adalah jumlah daya pada primer dan sekunder.
+        power: voltage * primaryCurrent +
+          (nodeVoltages[element.c] - nodeVoltages[element.d]) * secondaryCurrent,
         overCurrent: false,
         pinCurrents: (() => {
           const currents: Record<string, number> = {};
