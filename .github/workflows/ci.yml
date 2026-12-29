@@ -1,0 +1,101 @@
+name: CI
+
+on:
+  push:
+    branches:
+      - "**"
+  pull_request:
+    branches:
+      - main
+  workflow_dispatch:
+
+# CI hanya perlu membaca isi repository.
+permissions:
+  contents: read
+
+# Batalkan run lama untuk ref yang sama bila ada push baru.
+concurrency:
+  group: ci-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  NODE_VERSION: "22"
+
+jobs:
+  # ---------------------------------------------------------------------------
+  # 1) Verifikasi identitas commit (scripts/verify-git-identity.mjs)
+  #    Author & committer wajib persis:
+  #      Name : Delta-Polder-Indonesia
+  #      Email: anakkostbgusop2@gmail.com
+  #    Tanpa nama/email AI/bot/Arena dan tanpa trailer co-author.
+  # ---------------------------------------------------------------------------
+  git-identity:
+    name: Verifikasi identitas commit
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout (histori penuh)
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Siapkan Node.js ${{ env.NODE_VERSION }}
+        uses: actions/setup-node@v4
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+
+      - name: Verifikasi identitas commit
+        env:
+          EVENT_NAME: ${{ github.event_name }}
+          HEAD_SHA: ${{ github.sha }}
+          PR_BASE_SHA: ${{ github.event.pull_request.base.sha }}
+          PUSH_BEFORE_SHA: ${{ github.event.before }}
+        run: |
+          set -euo pipefail
+          if [ "${EVENT_NAME}" = "pull_request" ]; then
+            # Periksa semua commit pada PR: base..head
+            node scripts/verify-git-identity.mjs "${PR_BASE_SHA}..${HEAD_SHA}"
+          elif [ -n "${PUSH_BEFORE_SHA}" ] \
+               && [ "${PUSH_BEFORE_SHA}" != "0000000000000000000000000000000000000000" ]; then
+            # Push biasa: periksa commit baru since sebelum push
+            node scripts/verify-git-identity.mjs "${PUSH_BEFORE_SHA}..${HEAD_SHA}"
+          elif git rev-parse --verify -q origin/main >/dev/null \
+               && [ "$(git rev-parse origin/main)" != "${HEAD_SHA}" ]; then
+            # Branch baru: periksa commit sejak main
+            node scripts/verify-git-identity.mjs "origin/main..${HEAD_SHA}"
+          else
+            # workflow_dispatch / kondisi lain: periksa commit HEAD saja
+            node scripts/verify-git-identity.mjs "${HEAD_SHA}"
+          fi
+
+  # ---------------------------------------------------------------------------
+  # 2) Website: typecheck TypeScript + build produksi Vite
+  # ---------------------------------------------------------------------------
+  website:
+    name: Website (typecheck & build)
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Siapkan Node.js ${{ env.NODE_VERSION }}
+        uses: actions/setup-node@v4
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+          cache: npm
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Typecheck
+        run: npm run typecheck
+
+      - name: Build website
+        run: npm run build
+
+      - name: Unggah hasil build sebagai artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: website-dist-${{ github.sha }}
+          path: dist
+          if-no-files-found: error
+          retention-days: 7
