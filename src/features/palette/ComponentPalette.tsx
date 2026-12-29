@@ -32,11 +32,11 @@ function SymbolIcon({ type }: { type: ComponentType }) {
 export function ComponentPalette() {
   const placing = useCircuitStore((s) => s.placing);
   return (
-    <section aria-label="Palet komponen">
+    <section aria-label="Palet komponen" className="md:flex md:min-h-0 md:flex-1 md:flex-col">
       <h2 className="hidden border-b border-zinc-200 px-3 py-2 text-xs font-semibold text-zinc-500 md:block">
         Komponen
       </h2>
-      <div className="flex gap-3 overflow-x-auto p-2 md:block md:overflow-visible">
+      <div className="flex gap-3 overflow-x-auto p-2 md:min-h-0 md:flex-1 md:block md:overflow-x-hidden md:overflow-y-auto">
         {COMPONENT_CATEGORIES.map((category) => (
           <section key={category.name} className="shrink-0 md:shrink" aria-label={category.name}>
             <h3 className="px-1 pb-1 text-[11px] font-semibold tracking-wide text-zinc-400 uppercase">
