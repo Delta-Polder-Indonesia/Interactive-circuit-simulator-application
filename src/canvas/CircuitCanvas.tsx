@@ -147,7 +147,7 @@ export function CircuitCanvas() {
       <canvas
         ref={canvasRef}
         aria-label="Kanvas sirkuit"
-        className={`absolute inset-0 h-full w-full touch-none select-none ${grabbing ? "cursor-grabbing" : "cursor-grab"}`}
+        className={`absolute inset-0 h-full w-full touch-none select-none ${grabbing ? "cursor-grabbing" : "cursor-pointer"}`}
         onPointerDown={(e) => {
           (document.activeElement as HTMLElement | null)?.blur();
           e.currentTarget.setPointerCapture(e.pointerId);
