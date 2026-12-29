@@ -240,6 +240,8 @@ function stampTransformer(
   c: number,
   d: number,
   turnsRatio: number,
+  primaryResistance = 0,
+  secondaryResistance = 0,
 ): void {
   if (a > 0) G[a - 1][rowP] += 1;
   if (b > 0) G[b - 1][rowP] -= 1;
@@ -251,6 +253,11 @@ function stampTransformer(
   if (d > 0) G[rowS][d - 1] -= 1;
   if (a > 0) G[rowS][a - 1] -= turnsRatio;
   if (b > 0) G[rowS][b - 1] += turnsRatio;
+  // Resistansi lilitan: tegangan internal Vs' = n·Vp' dengan Vp' = Vp − Ip·Rp dan
+  // Vs' = Vs − Is·Rs, sehingga persamaan sekunder menjadi
+  // (Vc−Vd) − n(Va−Vb) + n·Rp·Ip − Rs·Is = 0. Nilai 0 Ω = model ideal lama.
+  if (primaryResistance !== 0) G[rowS][rowP] += turnsRatio * primaryResistance;
+  if (secondaryResistance !== 0) G[rowS][rowS] += -secondaryResistance;
 }
 
 /** Menyusun dan menyelesaikan G·x = I; keadaan komponen diiterasi sampai konsisten. */
@@ -337,6 +344,8 @@ export function solveStep(
               element.c,
               element.d,
               element.turnsRatio,
+              element.primaryResistance ?? 0,
+              element.secondaryResistance ?? 0,
             );
             break;
           case "flipFlop": {

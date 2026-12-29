@@ -35,7 +35,11 @@ const IND_FIELDS = [
   { key: "inductance", label: "Induktansi", unit: "H", min: 1e-6, max: 1000, scale: "log" },
 ] as const;
 const TRANS_FIELDS = [
+  { key: "primaryTurns", label: "Jumlah lilitan primer (Np)", unit: "", min: 1, max: 10000, scale: "log" },
+  { key: "secondaryTurns", label: "Jumlah lilitan sekunder (Ns)", unit: "", min: 1, max: 10000, scale: "log" },
   { key: "turnsRatio", label: "Rasio belitan (Ns/Np)", unit: "×", min: 0.01, max: 100, scale: "log" },
+  { key: "primaryResistance", label: "Resistansi lilitan primer", unit: "Ω", min: 0, max: 1000, scale: "linear" },
+  { key: "secondaryResistance", label: "Resistansi lilitan sekunder", unit: "Ω", min: 0, max: 1000, scale: "linear" },
 ] as const;
 const RL_FIELDS = [
   { key: "resistance", label: "Resistansi", unit: "Ω", min: 0.1, max: 1000, scale: "log" },
@@ -180,7 +184,13 @@ function transformerVariant<K extends ComponentType>(
   return {
     type, name, category: "Transformator", prefix, description,
     pins,
-    defaultProps: { turnsRatio: defaultTurnsRatio },
+    defaultProps: {
+      turnsRatio: defaultTurnsRatio,
+      primaryTurns: 100,
+      secondaryTurns: Math.round(100 * defaultTurnsRatio),
+      primaryResistance: 0,
+      secondaryResistance: 0,
+    },
     defaultRotation: 0,
     fields: [...TRANS_FIELDS],
     summary: (p: { turnsRatio: number }) => `${formatSI(p.turnsRatio, "×")}`,
