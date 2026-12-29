@@ -48,19 +48,25 @@ jobs:
           EVENT_NAME: ${{ github.event_name }}
           HEAD_SHA: ${{ github.sha }}
           PR_BASE_SHA: ${{ github.event.pull_request.base.sha }}
+          PR_HEAD_SHA: ${{ github.event.pull_request.head.sha }}
           PUSH_BEFORE_SHA: ${{ github.event.before }}
         run: |
           set -euo pipefail
           if [ "${EVENT_NAME}" = "pull_request" ]; then
-            # Periksa semua commit pada PR: base..head
-            node scripts/verify-git-identity.mjs "${PR_BASE_SHA}..${HEAD_SHA}"
+            # Penting: pakai head SHA asli PR, BUKAN github.sha — pada event
+            # pull_request, github.sha adalah merge commit sintetis yang
+            # dibuat GitHub (author GitHub) dan tidak boleh ikut diperiksa.
+            node scripts/verify-git-identity.mjs "${PR_BASE_SHA}..${PR_HEAD_SHA}"
           elif [ -n "${PUSH_BEFORE_SHA}" ] \
-               && [ "${PUSH_BEFORE_SHA}" != "0000000000000000000000000000000000000000" ]; then
-            # Push biasa: periksa commit baru since sebelum push
+               && [ "${PUSH_BEFORE_SHA}" != "0000000000000000000000000000000000000000" ] \
+               && git cat-file -e "${PUSH_BEFORE_SHA}^{commit}" 2>/dev/null; then
+            # Push biasa: periksa commit baru sejak sebelum push. Before-SHA
+            # hanya dipakai bila objeknya masih ada (setelah force push pada
+            # branch pekerjaan, before-SHA lama bisa sudah tidak terjangkau).
             node scripts/verify-git-identity.mjs "${PUSH_BEFORE_SHA}..${HEAD_SHA}"
           elif git rev-parse --verify -q origin/main >/dev/null \
                && [ "$(git rev-parse origin/main)" != "${HEAD_SHA}" ]; then
-            # Branch baru: periksa commit sejak main
+            # Branch baru / before-SHA tidak ada: periksa commit sejak main
             node scripts/verify-git-identity.mjs "origin/main..${HEAD_SHA}"
           else
             # workflow_dispatch / kondisi lain: periksa commit HEAD saja
