@@ -117,6 +117,10 @@ import {
   transformerThreePhase,
   transformerTripleCircle,
   transformerTapBox,
+  transformerAirCore,
+  transformerFerrite,
+  transformerToroidal,
+  autotransformer,
 } from "./variants-passive";
 import {
   switchPushButton,
@@ -447,6 +451,10 @@ export const CATALOG: Catalog = {
   transformerThreePhase,
   transformerTripleCircle,
   transformerTapBox,
+  transformerAirCore,
+  transformerFerrite,
+  transformerToroidal,
+  autotransformer,
   switchPushButton,
   switchPushButtonAlt,
   switchKnife,
@@ -769,6 +777,10 @@ export const PIN_DEFINITIONS: Record<ComponentType, readonly PinDefinition[]> = 
   transformerThreePhase: transformerThreePhase.pins,
   transformerTripleCircle: transformerTripleCircle.pins,
   transformerTapBox: transformerTapBox.pins,
+  transformerAirCore: transformerAirCore.pins,
+  transformerFerrite: transformerFerrite.pins,
+  transformerToroidal: transformerToroidal.pins,
+  autotransformer: autotransformer.pins,
   switchPushButton: switchPushButton.pins,
   switchPushButtonAlt: switchPushButtonAlt.pins,
   switchKnife: switchKnife.pins,
@@ -1035,7 +1047,7 @@ export const COMPONENT_CATEGORIES: readonly ComponentCategoryGroup[] = [
     name: "Transformator",
     types: [
       "transformer", "transformerCore", "transformerLoops", "transformerArcs", "transformerPlain", "transformerVariable",
-      "transformerTap", "transformerThreePhase", "transformerTripleCircle", "transformerTapBox"
+      "transformerTap", "transformerThreePhase", "transformerTripleCircle", "transformerTapBox", "transformerAirCore", "transformerFerrite", "transformerToroidal", "autotransformer"
     ],
   },
   {

@@ -175,12 +175,12 @@ const TRANS_LR_PINS: readonly PinDefinition[] = [
 ];
 
 function transformerVariant<K extends ComponentType>(
-  type: K, name: string, prefix: string, description: string, pins: readonly PinDefinition[], draw: DrawFn,
+  type: K, name: string, prefix: string, description: string, pins: readonly PinDefinition[], draw: DrawFn, defaultTurnsRatio = 1,
 ): ComponentDefinition<K> {
   return {
     type, name, category: "Transformator", prefix, description,
     pins,
-    defaultProps: { turnsRatio: 1 },
+    defaultProps: { turnsRatio: defaultTurnsRatio },
     defaultRotation: 0,
     fields: [...TRANS_FIELDS],
     summary: (p: { turnsRatio: number }) => `${formatSI(p.turnsRatio, "×")}`,
@@ -851,24 +851,19 @@ export const transformerLoops = transformerVariant("transformerLoops", "Transfor
     ctx.stroke();
   });
 
-export const transformerArcs = transformerVariant("transformerArcs", "Transformator (dua busur)", "TR",
-  "Dua busur kopling berkaki di bawah", [
-    { id: "p1", name: "Primer 1", offset: { x: -2, y: 2 } },
-    { id: "p2", name: "Primer 2", offset: { x: -1, y: 2 } },
-    { id: "s1", name: "Sekunder 1", offset: { x: 1, y: 2 } },
-    { id: "s2", name: "Sekunder 2", offset: { x: 2, y: 2 } },
-  ], (ctx, style) => {
-    line(ctx, [[-40, 40], [-28, 40]], style.leadA);
-    line(ctx, [[-28, 40], [0, 40]], style.ink);
-    ctx.beginPath();
-    ctx.arc(-14, 40, 14, Math.PI, 0);
+export const transformerArcs = transformerVariant("transformerArcs", "Transformator (lilitan busur)", "TR",
+  "Dua lilitan berbentuk busur yang terpisah; empat terminal primer dan sekunder", TRANS_LR_PINS, (ctx, style) => {
+    line(ctx, [[-40, -20], [-26, -20]], style.leadA);
+    line(ctx, [[-40, 20], [-26, 20]], style.leadA);
+    line(ctx, [[26, -20], [40, -20]], style.leadB);
+    line(ctx, [[26, 20], [40, 20]], style.leadB);
     ctx.strokeStyle = style.ink;
-    ctx.stroke();
     ctx.beginPath();
-    ctx.arc(14, 40, 14, Math.PI, 0);
+    for (let i = 0; i < 4; i++) {
+      ctx.arc(-15, -15 + i * 10, 5, -Math.PI / 2, Math.PI / 2);
+      ctx.arc(15, -15 + i * 10, 5, Math.PI / 2, Math.PI * 1.5);
+    }
     ctx.stroke();
-    line(ctx, [[0, 40], [28, 40]], style.ink);
-    line(ctx, [[28, 40], [40, 40]], style.leadB);
   });
 
 export const transformerVariable = transformerVariant("transformerVariable", "Transformator Variabel", "TR",
@@ -880,8 +875,8 @@ export const transformerVariable = transformerVariant("transformerVariable", "Tr
     diagArrow(ctx, -24, 26, 24, -24, style.ink, true);
   });
 
-export const transformerTap = transformerVariant("transformerTap", "Autotransformator (tap)", "TR",
-  "Lilitan dengan tap/kurung di sisi kanan. Dimodelkan sebagai transformator dua lilitan", TRANS_TB_PINS, (ctx, style) => {
+export const transformerTap = transformerVariant("transformerTap", "Transformator dengan tap (4 terminal)", "TR",
+  "Simbol transformator bertap; model listriknya tetap dua lilitan terisolasi dengan empat terminal", TRANS_TB_PINS, (ctx, style) => {
     tbLeads(ctx, style, -13, 21);
     bumps(ctx, -6, -24, 24, 4, 7, style.ink);
     bumps(ctx, 14, -24, 24, 4, 7, style.ink, true);
@@ -890,8 +885,8 @@ export const transformerTap = transformerVariant("transformerTap", "Autotransfor
     line(ctx, [[22, 14], [29, 14]], style.ink);
   });
 
-export const transformerThreePhase = transformerVariant("transformerThreePhase", "Transformator Tiga Fasa", "TR",
-  "Simbol tiga fasa bertumpuk. Dimodelkan sebagai transformator satu fasa ekuivalen", TRANS_LR_PINS, (ctx, style) => {
+export const transformerThreePhase = transformerVariant("transformerThreePhase", "Simbol Transformator 3 Fasa (Ekuivalen)", "TR",
+  "Simbol visual tiga fasa; model solver saat ini hanya satu pasangan primer-sekunder ekuivalen, bukan simulasi tiga fasa", TRANS_LR_PINS, (ctx, style) => {
     line(ctx, [[-40, -20], [-26, -20]], style.leadA);
     line(ctx, [[-40, 0], [-26, 0]], style.leadA);
     line(ctx, [[-40, 20], [-26, 20]], style.leadB);
@@ -921,8 +916,8 @@ export const transformerTripleCircle = transformerVariant("transformerTripleCirc
     }
   });
 
-export const transformerTapBox = transformerVariant("transformerTapBox", "Penukar Tap Beban", "TR",
-  "Kotak penukar tap dengan lilitan di dalamnya. Dimodelkan sebagai transformator", TRANS_LR_PINS, (ctx, style) => {
+export const transformerTapBox = transformerVariant("transformerTapBox", "Transformator dengan indikator tap", "TR",
+  "Simbol transformator dengan mekanisme indikator tap; model listriknya dua lilitan ideal", TRANS_LR_PINS, (ctx, style) => {
     line(ctx, [[-40, -20], [-26, -20]], style.leadA);
     line(ctx, [[-40, 20], [-26, 20]], style.leadB);
     line(ctx, [[26, -20], [40, -20]], style.leadB);
@@ -943,6 +938,79 @@ export const transformerTapBox = transformerVariant("transformerTapBox", "Penuka
     ctx.fill();
     bumps(ctx, 4, 10, 22, 2, 4, style.ink);
   });
+
+
+export const transformerAirCore = transformerVariant("transformerAirCore", "Transformator Inti Udara", "TR",
+  "Transformator dua lilitan tanpa inti feromagnetik; model ideal dengan rasio lilitan", TRANS_LR_PINS, (ctx, style) => {
+    line(ctx, [[-40, -20], [-26, -20]], style.leadA);
+    line(ctx, [[-40, 20], [-26, 20]], style.leadA);
+    line(ctx, [[26, -20], [40, -20]], style.leadB);
+    line(ctx, [[26, 20], [40, 20]], style.leadB);
+    ctx.strokeStyle = style.ink;
+    ctx.beginPath();
+    for (let i = 0; i < 4; i++) {
+      ctx.arc(-13, -15 + i * 10, 5, -Math.PI / 2, Math.PI / 2);
+      ctx.arc(13, -15 + i * 10, 5, Math.PI / 2, Math.PI * 1.5);
+    }
+    ctx.stroke();
+  });
+
+export const transformerFerrite = transformerVariant("transformerFerrite", "Transformator Inti Ferit", "TR",
+  "Transformator dua lilitan dengan inti ferit; model ideal dengan rasio lilitan", TRANS_LR_PINS, (ctx, style) => {
+    line(ctx, [[-40, -20], [-26, -20]], style.leadA);
+    line(ctx, [[-40, 20], [-26, 20]], style.leadA);
+    line(ctx, [[26, -20], [40, -20]], style.leadB);
+    line(ctx, [[26, 20], [40, 20]], style.leadB);
+    ctx.strokeStyle = style.ink;
+    ctx.beginPath();
+    for (let i = 0; i < 4; i++) {
+      ctx.arc(-15, -15 + i * 10, 5, -Math.PI / 2, Math.PI / 2);
+      ctx.arc(15, -15 + i * 10, 5, Math.PI / 2, Math.PI * 1.5);
+    }
+    ctx.stroke();
+    line(ctx, [[-4, -24], [-4, 24]], style.ink);
+    line(ctx, [[4, -24], [4, 24]], style.ink);
+  });
+
+export const transformerToroidal = transformerVariant("transformerToroidal", "Transformator Toroidal", "TR",
+  "Transformator dengan inti cincin dan dua lilitan; model ideal dengan rasio lilitan", TRANS_LR_PINS, (ctx, style) => {
+    ctx.strokeStyle = style.ink;
+    ctx.beginPath();
+    ctx.arc(0, 0, 22, 0, Math.PI * 2);
+    ctx.stroke();
+    ctx.beginPath();
+    ctx.arc(0, 0, 12, 0, Math.PI * 2);
+    ctx.stroke();
+    line(ctx, [[-40, -20], [-22, -20]], style.leadA);
+    line(ctx, [[-40, 20], [-22, 20]], style.leadA);
+    line(ctx, [[22, -20], [40, -20]], style.leadB);
+    line(ctx, [[22, 20], [40, 20]], style.leadB);
+    for (const x of [-14, 14]) {
+      ctx.beginPath();
+      ctx.arc(x, 0, 5, 0, Math.PI * 2);
+      ctx.strokeStyle = style.ink;
+      ctx.stroke();
+    }
+  });
+
+const AUTOTRANSFORMER_PINS: readonly PinDefinition[] = [
+  { id: "p1", name: "Ujung masukan", offset: { x: -2, y: 0 } },
+  { id: "common", name: "Terminal bersama", offset: { x: 2, y: 0 } },
+  { id: "tap", name: "Tap keluaran", offset: { x: 0, y: 2 } },
+];
+
+export const autotransformer = transformerVariant("autotransformer", "Autotransformator (3 terminal)", "AT",
+  "Satu lilitan dengan terminal bersama dan tap keluaran. Rasio = V(tap-common) / V(p1-common); primer dan sekunder terhubung galvanis.",
+  AUTOTRANSFORMER_PINS, (ctx, style) => {
+    line(ctx, [[-40, 0], [-24, 0]], style.leadA);
+    zigzag(ctx, -24, 24, 9, 6, style.ink);
+    line(ctx, [[24, 0], [40, 0]], style.leadB);
+    line(ctx, [[0, 40], [0, 0]], style.leadB);
+    ctx.beginPath();
+    ctx.arc(0, 0, 3, 0, Math.PI * 2);
+    ctx.fillStyle = style.ink;
+    ctx.fill();
+  }, 0.5);
 
 // ============================== SET KELUARGA (untuk netlistBuilder) ==============================
 
@@ -983,7 +1051,9 @@ export const INDUCTOR_FAMILY_TYPES = new Set<string>([
 export const TRANSFORMER_VARIANT_TYPES = new Set<string>([
   "transformerCore", "transformerLoops", "transformerArcs", "transformerPlain",
   "transformerVariable", "transformerTap", "transformerThreePhase",
-  "transformerTripleCircle", "transformerTapBox",
+  "transformerTripleCircle", "transformerTapBox", "transformerAirCore", "transformerFerrite", "transformerToroidal",
 ]);
+
+export const AUTOTRANSFORMER_TYPES = new Set<string>(["autotransformer"]);
 
 export const RL_VARIANT_TYPES = new Set<string>(["rlMachine"]);
