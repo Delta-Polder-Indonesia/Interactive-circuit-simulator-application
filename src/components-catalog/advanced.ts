@@ -132,7 +132,7 @@ export const igbtN: ComponentDefinition<"igbtN"> = {
   name: "IGBT Kanal-N",
   category: "Transistor & MOSFET",
   prefix: "Q",
-  description: "IGBT kanal-N tiga terminal; model saklar ideal yang dikendalikan VGE, bukan model bipolar/ekor arus lengkap.",
+  description: "IGBT kanal-N tiga terminal; model saklar ideal resistif simetris yang dikendalikan VGE, tanpa diode antiparalel dan tail current.",
   pins: [
     { id: "g", name: "Gate", offset: { x: -2, y: 0 } },
     { id: "c", name: "Collector", offset: { x: 2, y: -1 } },
