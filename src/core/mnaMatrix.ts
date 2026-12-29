@@ -93,6 +93,8 @@ function companionOf(
   switch (element.kind) {
     case "resistor":
       return { conductance: 1 / element.resistance, currentSource: 0 };
+    case "vccs":
+      return { conductance: 0, currentSource: 0 };
     case "currentSource":
       return { conductance: 0, currentSource: element.current };
     case "acCurrentSource":
@@ -215,6 +217,20 @@ function stampVCVSLinear(
  * keduanya terdefinisi masuk ke terminal bertanda titik (a dan c):
  * persamaan arus Ip + n·Is = 0 pada rowP, dan Vs − n·Vp = 0 pada rowS.
  */
+function stampVCCS(
+  G: number[][],
+  a: number,
+  b: number,
+  controlP: number,
+  controlN: number,
+  transconductance: number,
+): void {
+  if (a > 0 && controlP > 0) G[a - 1][controlP - 1] += transconductance;
+  if (a > 0 && controlN > 0) G[a - 1][controlN - 1] -= transconductance;
+  if (b > 0 && controlP > 0) G[b - 1][controlP - 1] -= transconductance;
+  if (b > 0 && controlN > 0) G[b - 1][controlN - 1] += transconductance;
+}
+
 function stampTransformer(
   G: number[][],
   rowP: number,
@@ -277,6 +293,10 @@ export function solveStep(
     for (let i = 0; i < nodeUnknowns; i++) G[i][i] = GMIN;
 
     for (const element of netlist.elements) {
+      if (element.kind === "vccs") {
+        stampVCCS(G, element.a, element.b, element.controlP, element.controlN, element.transconductance);
+        continue;
+      }
       if (isBranchElement(element)) {
         const row = rowOf.get(element.id)!;
         switch (element.kind) {
@@ -420,6 +440,18 @@ export function solveStep(
     let current: number;
     let extra: Partial<ComponentReading> = {};
 
+    if (element.kind === "vccs") {
+      current = element.transconductance * (nodeVoltages[element.controlP] - nodeVoltages[element.controlN]);
+      if (Math.abs(current) < CURRENT_NOISE_FLOOR) current = 0;
+      readings[element.id] = {
+        voltage,
+        current,
+        power: voltage * current,
+        overCurrent: false,
+        pinCurrents: { [element.pinA]: current, [element.pinB]: -current },
+      };
+      continue;
+    }
     if (element.kind === "transformer" || element.kind === "flipFlop") {
       const primaryCurrent = solution[rowOf.get(element.id)!] ?? 0;
       const secondaryCurrent = solution[secondaryRowOf.get(element.id)!] ?? 0;

@@ -61,6 +61,9 @@ export interface ComponentPropsMap {
   voltageSource: { voltage: number };
   led: { forwardVoltage: number; onResistance: number; maxCurrent: number };
   diode: { forwardVoltage: number; onResistance: number };
+  schottkyDiode: { forwardVoltage: number; onResistance: number; maxCurrent: number };
+  tvsDiode: { forwardVoltage: number; onResistance: number; breakdownVoltage: number };
+  vccs: { transconductance: number };
   switch: { closed: boolean };
   ground: Record<string, never>;
   acVoltageSource: { amplitude: number; frequency: number; offset: number; waveform: WaveformKind };
@@ -466,6 +469,7 @@ export type NetlistElement =
       maxCurrent: number | null;
       breakdownVoltage?: number | null;
     })
+  | (TwoTerminal & { kind: "vccs"; controlP: number; controlN: number; transconductance: number })
   | (TwoTerminal & { kind: "switch"; closed: boolean })
   | (TwoTerminal & { kind: "fuse"; resistance: number; rating: number })
   | (TwoTerminal & { kind: "photodiode"; forwardVoltage: number; onResistance: number; photoCurrent: number })
