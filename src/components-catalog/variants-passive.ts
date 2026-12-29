@@ -875,8 +875,8 @@ export const transformerVariable = transformerVariant("transformerVariable", "Tr
     diagArrow(ctx, -24, 26, 24, -24, style.ink, true);
   });
 
-export const transformerTap = transformerVariant("transformerTap", "Transformator dengan tap (4 terminal)", "TR",
-  "Simbol transformator bertap; model listriknya tetap dua lilitan terisolasi dengan empat terminal", TRANS_TB_PINS, (ctx, style) => {
+export const transformerTap = transformerVariant("transformerTap", "Transformator dengan indikator tap (ilustratif)", "TR",
+  "Indikator tap hanya bagian simbol; model listrik tetap dua lilitan terisolasi dengan empat terminal dan tidak menyediakan tap listrik tambahan.", TRANS_TB_PINS, (ctx, style) => {
     tbLeads(ctx, style, -13, 21);
     bumps(ctx, -6, -24, 24, 4, 7, style.ink);
     bumps(ctx, 14, -24, 24, 4, 7, style.ink, true);
@@ -885,20 +885,21 @@ export const transformerTap = transformerVariant("transformerTap", "Transformato
     line(ctx, [[22, 14], [29, 14]], style.ink);
   });
 
-export const transformerThreePhase = transformerVariant("transformerThreePhase", "Simbol Transformator 3 Fasa (Ekuivalen)", "TR",
-  "Simbol visual tiga fasa; model solver saat ini hanya satu pasangan primer-sekunder ekuivalen, bukan simulasi tiga fasa", TRANS_LR_PINS, (ctx, style) => {
-    line(ctx, [[-40, -20], [-26, -20]], style.leadA);
-    line(ctx, [[-40, 0], [-26, 0]], style.leadA);
-    line(ctx, [[-40, 20], [-26, 20]], style.leadB);
-    line(ctx, [[26, -20], [40, -20]], style.leadB);
-    line(ctx, [[26, 0], [40, 0]], style.leadB);
-    line(ctx, [[26, 20], [40, 20]], style.leadA);
-    for (const y of [-20, 0, 20]) bumps(ctx, y, -26, 26, 5, 6, style.ink);
-    line(ctx, [[30, -24], [30, 24]], style.ink);
+export const transformerThreePhase = transformerVariant("transformerThreePhase", "Transformator 3 Fasa (model ekuivalen 1 fasa)", "TR",
+  "Penanda simbol 3~; hanya satu pasangan primer-sekunder ekuivalen dengan empat terminal. Bukan simulasi tiga fasa.", TRANS_LR_PINS, (ctx, style) => {
+    line(ctx, [[-40, -20], [-15, -20]], style.leadA);
+    line(ctx, [[-40, 20], [-15, 20]], style.leadA);
+    line(ctx, [[15, -20], [40, -20]], style.leadB);
+    line(ctx, [[15, 20], [40, 20]], style.leadB);
+    bumps(ctx, -6, -24, 24, 4, 7, style.ink);
+    ctx.fillStyle = style.ink;
+    ctx.fillRect(-3, -24, 6, 48);
+    bumps(ctx, 14, -24, 24, 4, 7, style.ink, true);
+    symbolText(ctx, "3~", 0, -30, 12, style.ink);
   });
 
 export const transformerTripleCircle = transformerVariant("transformerTripleCircle", "Transformator (tiga lingkaran)", "TR",
-  "Tiga lingkaran kopling susunan segitiga. Dimodelkan sebagai transformator", [
+  "Simbol tiga lingkaran dengan empat terminal; solver memetakannya sebagai satu pasangan primer-sekunder ekuivalen, bukan tiga lilitan independen.", [
     { id: "p1", name: "Primer 1", offset: { x: 0, y: -2 } },
     { id: "s1", name: "Sekunder 1", offset: { x: -2, y: 2 } },
     { id: "s2", name: "Sekunder 2", offset: { x: 0, y: 2 } },
