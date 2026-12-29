@@ -4,6 +4,7 @@ const { solveStep } = require("../.test-dist/core/mnaMatrix.js");
 const { buildNetlist } = require("../.test-dist/core/netlistBuilder.js");
 const { createComponent, getPins } = require("../.test-dist/components-catalog/index.js");
 const { circuitActions, getCircuitState } = require("../.test-dist/state/circuitStore.js");
+const { SimulationEngine } = require("../.test-dist/core/simulationEngine.js");
 
 function solve(elements, nodeCount, controlled = {}, diodes = {}) {
   return solveStep(
@@ -233,4 +234,24 @@ test("SPST variant toggle updates the selected component by its component ID", (
   circuitActions.toggleSwitch(added.id);
   const restored = getCircuitState().components.find((item) => item.id === added.id);
   assert.equal(restored.props.closed, initial);
+});
+
+test("SimulationEngine reset restores a fuse after the overcurrent condition is removed", () => {
+  const engine = new SimulationEngine();
+  const source = createComponent("voltageSource", "source", "V1", { x: 0, y: 0 }, 90, { voltage: 10 });
+  const fuse = createComponent("fuse", "fuse", "F1", { x: 80, y: 0 }, 0, { rating: 0.5, resistance: 0.1 });
+  const wires = [
+    { id: "w1", from: { componentId: "source", pinId: "a" }, to: { componentId: "fuse", pinId: "a" }, bend: "hv" },
+    { id: "w2", from: { componentId: "fuse", pinId: "b" }, to: { componentId: "source", pinId: "b" }, bend: "hv" },
+  ];
+
+  engine.setCircuit([source, fuse], wires);
+  assert.equal(engine.getState().readings.fuse.blown, true);
+
+  const safeSource = { ...source, props: { ...source.props, voltage: 0.01 } };
+  engine.setCircuit([safeSource, fuse], wires);
+  assert.equal(engine.getState().readings.fuse.blown, true);
+
+  engine.reset();
+  assert.equal(engine.getState().readings.fuse.blown, false);
 });
