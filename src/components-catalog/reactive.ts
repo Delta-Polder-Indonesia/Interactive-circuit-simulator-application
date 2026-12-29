@@ -96,22 +96,18 @@ export const transformer: ComponentDefinition<"transformer"> = {
   ],
   summary: (p) => `n ${formatSI(p.turnsRatio, "×")}`,
   draw: (ctx, _props, style) => {
-    line(ctx, [[-40, -20], [-14, -20]], style.leadA);
-    line(ctx, [[-14, -20], [-12, -12]], style.leadA);
-    line(ctx, [[-40, 20], [-14, 20]], style.leadB);
-    line(ctx, [[-14, 20], [-12, 12]], style.leadB);
-    line(ctx, [[40, -20], [14, -20]], style.leadA);
-    line(ctx, [[14, -20], [12, -12]], style.leadA);
-    line(ctx, [[40, 20], [14, 20]], style.leadB);
-    line(ctx, [[14, 20], [12, 12]], style.leadB);
+    line(ctx, [[-40, -20], [-15, -20]], style.leadA);
+    line(ctx, [[-40, 20], [-15, 20]], style.leadA);
+    line(ctx, [[15, -20], [40, -20]], style.leadB);
+    line(ctx, [[15, 20], [40, 20]], style.leadB);
     ctx.strokeStyle = style.ink;
     ctx.beginPath();
     for (let i = 0; i < 4; i++) {
-      ctx.arc(-12, -9 + i * 6, 3, -Math.PI / 2, Math.PI / 2);
-      ctx.arc(12, -9 + i * 6, 3, Math.PI / 2, (Math.PI * 3) / 2);
+      ctx.arc(-15, -15 + i * 10, 5, -Math.PI / 2, Math.PI / 2);
+      ctx.arc(15, -15 + i * 10, 5, Math.PI / 2, Math.PI * 1.5);
     }
     ctx.stroke();
-    line(ctx, [[-12, -12], [-12, 12]], style.ink);
-    line(ctx, [[12, -12], [12, 12]], style.ink);
+    line(ctx, [[-4, -24], [-4, 24]], style.ink);
+    line(ctx, [[4, -24], [4, 24]], style.ink);
   },
 };
