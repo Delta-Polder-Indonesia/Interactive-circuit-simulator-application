@@ -1,39 +1,21 @@
-// Tampilan PC: palet vertikal di sisi kiri, judul "Komponen" bisa diklik untuk mencari.
-import { useState } from "react";
+// Tampilan PC: palet vertikal di sisi kiri. Judul tab "Komponen" (di App) membuka/menutup kotak pencarian.
+import { useEffect, useState } from "react";
 import { COMPONENT_CATEGORIES } from "../../../components-catalog";
 import { cn } from "../../../utils";
-import { PanelToggle } from "../../toolbar/PanelIcon";
 import { PaletteButton, filterCategories, useFocusOnOpen } from "../shared";
 
-export function DesktopPalette({ onCollapse }: { onCollapse?: () => void }) {
-  const [searchOpen, setSearchOpen] = useState(false);
+export function DesktopPalette({ searchOpen, onSearchClose }: { searchOpen: boolean; onSearchClose: () => void }) {
   const [query, setQuery] = useState("");
   const searchRef = useFocusOnOpen(searchOpen);
   const groups = searchOpen && query.trim() ? filterCategories(query) : COMPONENT_CATEGORIES;
 
-  function closeSearch() {
-    setSearchOpen(false);
-    setQuery("");
-  }
+  // Pencarian dikosongkan setiap kali kotaknya ditutup.
+  useEffect(() => {
+    if (!searchOpen) setQuery("");
+  }, [searchOpen]);
 
   return (
     <section aria-label="Palet komponen" className="md:flex md:min-h-0 md:flex-1 md:flex-col">
-      <div className="hidden items-center border-b border-zinc-200 md:flex">
-      <h2 className="min-w-0 flex-1">
-        <button
-          type="button"
-          aria-expanded={searchOpen}
-          aria-controls="component-search"
-          onClick={() => (searchOpen ? closeSearch() : setSearchOpen(true))}
-          title="Klik untuk mencari komponen"
-          className="flex w-full items-center justify-between px-3 py-2 text-left text-xs font-semibold text-zinc-500 hover:text-zinc-800"
-        >
-          Komponen
-          <span aria-hidden className="text-[10px] font-normal text-zinc-400">{searchOpen ? "tutup" : "cari"}</span>
-        </button>
-      </h2>
-      {onCollapse && <div className="pr-2"><PanelToggle side="left" label="Sembunyikan panel komponen" onClick={onCollapse} /></div>}
-      </div>
       {searchOpen && (
         <div id="component-search" className="border-b border-zinc-200 p-2">
           <input
@@ -43,7 +25,7 @@ export function DesktopPalette({ onCollapse }: { onCollapse?: () => void }) {
             placeholder="Cari komponen, mis. LM317, transistor, kapasitor"
             value={query}
             onChange={(e) => setQuery(e.target.value)}
-            onKeyDown={(e) => e.key === "Escape" && closeSearch()}
+            onKeyDown={(e) => e.key === "Escape" && onSearchClose()}
             className="w-full border border-zinc-300 px-2 py-1 text-xs outline-none focus:border-orange-700"
           />
           {query.trim() && groups.length === 0 && (
