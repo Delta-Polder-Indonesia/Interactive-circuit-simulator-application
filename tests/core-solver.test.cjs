@@ -26,6 +26,10 @@ function solve(elements, nodeCount, controlled = {}, diodes = {}) {
   );
 }
 
+function netlistNode(_result, componentId, pinId, netlist) {
+  return netlist.pinNode[`${componentId}:${pinId}`];
+}
+
 function near(actual, expected, tolerance = 1e-5) {
   assert.ok(
     Math.abs(actual - expected) <= tolerance,
@@ -316,6 +320,46 @@ test("capacitance is shown in µF and voltage rating is configurable on every ca
     assert.ok(CATALOG[type].defaultProps.voltageRating > 0, `${type} default voltageRating`);
   }
   assert.equal(CATALOG.capacitor.defaultProps.capacitance, 1e-3);
+});
+
+test("LM317 output follows Vout = 1.25 x (1 + R2/R1) with R1 from OUT to ADJ and R2 from ADJ to ground", () => {
+  const { buildNetlist } = require("../.test-dist/core/netlistBuilder.js");
+  const build = (position) => {
+    const components = [
+      createComponent("voltageSource", "V1", "V1", { x: 0, y: 0 }, 0, { voltage: 15 }),
+      createComponent("voltageRegulatorAdjustable", "U1", "U1", { x: 0, y: 0 }, 0, {}),
+      createComponent("resistor", "R1", "R1", { x: 0, y: 0 }, 0, { resistance: 330 }),
+      createComponent("potentiometer", "POT", "POT", { x: 0, y: 0 }, 0, { totalResistance: 10000, position }),
+      createComponent("ground", "GND1", "GND1", { x: 0, y: 0 }, 0),
+    ];
+    const ref = (componentId, pinId) => ({ componentId, pinId });
+    const wires = [
+      { id: "w1", from: ref("V1", "a"), to: ref("U1", "in"), bend: "hv" },
+      { id: "w2", from: ref("V1", "b"), to: ref("GND1", "g"), bend: "hv" },
+      { id: "w3", from: ref("U1", "out"), to: ref("R1", "a"), bend: "hv" },
+      { id: "w4", from: ref("R1", "b"), to: ref("U1", "adj"), bend: "hv" },
+      { id: "w5", from: ref("U1", "adj"), to: ref("POT", "a"), bend: "hv" },
+      { id: "w6", from: ref("POT", "w"), to: ref("GND1", "g"), bend: "hv" },
+      { id: "w7", from: ref("POT", "b"), to: ref("GND1", "g"), bend: "hv" },
+    ];
+    return buildNetlist(components, wires);
+  };
+  const run = (position) => {
+    const netlist = build(position);
+    const result = solveStep(netlist, { capacitorVoltage: {}, inductorCurrent: {}, flipFlopState: {} }, { diodes: {}, controlled: {}, fuses: {} }, 1e-3, 0);
+    assert.equal(result.ok, true);
+    if (!result.ok) return null;
+    return result;
+  };
+  // Pot 20% = 2 kΩ dari ADJ ke ground: Vout = 1.25 × (1 + 2000/330) ≈ 8.819 V.
+  const result = run(20);
+  if (!result) return;
+  const out = result.nodeVoltages[netlistNode(result, "U1", "out", build(20))];
+  near(out, 1.25 * (1 + 2000 / 330), 1e-3);
+  // Pot 0% = ADJ langsung ke ground: Vout = 1.25 V (tegangan referensi).
+  const minimum = run(0);
+  if (!minimum) return;
+  near(minimum.nodeVoltages[netlistNode(minimum, "U1", "out", build(0))], 1.25, 1e-3);
 });
 
 test("SimulationEngine reset restores a fuse after the overcurrent condition is removed", () => {
