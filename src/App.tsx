@@ -3,49 +3,89 @@ import { CircuitCanvas } from "./canvas";
 import { PropertyInspector } from "./features/inspector";
 import { Oscilloscope } from "./features/oscilloscope";
 import { ComponentPalette } from "./features/palette";
+import { useIsMobile } from "./features/palette/useIsMobile";
 import { PresetSelector } from "./features/presets";
-import { Toolbar, type PanelSide } from "./features/toolbar";
+import { PanelIcon, Toolbar, type PanelSide } from "./features/toolbar";
+import { cn } from "./utils";
+
+type Panels = Record<PanelSide, boolean>;
+
+/** Tombol pengganti saat panel disembunyikan: ikon saja untuk panel samping, ikon + nama untuk osiloskop. */
+function CollapsedStrip({ side, label, onOpen }: { side: PanelSide; label: string; onOpen: () => void }) {
+  return (
+    <button
+      type="button"
+      onClick={onOpen}
+      aria-label={label}
+      title={label}
+      className={cn(
+        "flex h-full w-full items-center justify-center gap-2 text-zinc-500 hover:bg-zinc-100 hover:text-zinc-900",
+        side === "bottom" && "text-xs font-semibold",
+      )}
+    >
+      <PanelIcon side={side} />
+      {side === "bottom" && "Osiloskop"}
+    </button>
+  );
+}
 
 export default function App() {
-  // Panel bisa disembunyikan agar kanvas lebih luas. Panel yang disembunyikan tidak memakai ruang grid.
-  const [panels, setPanels] = useState<Record<PanelSide, boolean>>({ left: true, right: true, bottom: true });
-  const togglePanel = (side: PanelSide) => setPanels((current) => ({ ...current, [side]: !current[side] }));
+  const isMobile = useIsMobile();
+  const [panels, setPanels] = useState<Panels>({ left: true, right: true, bottom: true });
+  // Di HP panel selalu tampil; tombol buka-tutup hanya berlaku di layar lebar.
+  const isOpen = (side: PanelSide) => isMobile || panels[side];
+  const setOpen = (side: PanelSide, open: boolean) => setPanels((current) => ({ ...current, [side]: open }));
 
-  const columns = [panels.left && "200px", "minmax(0,1fr)", panels.right && "260px"].filter(Boolean).join(" ");
-  const rows = ["auto", "minmax(0,1fr)", panels.bottom && "minmax(0,210px)"].filter(Boolean).join(" ");
-  const mainColumn = panels.left ? 2 : 1;
-  const rightColumn = panels.left ? 3 : 2;
-  const sideRow = panels.bottom ? "2 / span 2" : "2";
-  // Pada layar kecil (tanpa grid) properti grid di bawah diabaikan; tampilan HP tidak berubah.
+  const leftOpen = isOpen("left");
+  const rightOpen = isOpen("right");
+  const bottomOpen = isOpen("bottom");
+  // Panel yang ditutup menyisakan strip tipis agar tetap bisa dibuka lagi.
+  const columns = `${leftOpen ? "200px" : "36px"} minmax(0,1fr) ${rightOpen ? "260px" : "36px"}`;
+  const rows = `auto minmax(0,1fr) ${bottomOpen ? "minmax(0,210px)" : "28px"}`;
+
   return (
     <div
       className="flex h-dvh flex-col overflow-hidden bg-white text-zinc-900 md:grid"
       style={{ gridTemplateColumns: columns, gridTemplateRows: rows }}
     >
       <div className="min-w-0" style={{ gridColumn: "1 / -1", gridRow: 1 }}>
-        <Toolbar panels={panels} onTogglePanel={togglePanel} />
+        <Toolbar />
       </div>
       <aside
         className="shrink-0 border-b border-zinc-300 md:flex md:min-h-0 md:flex-col md:border-r md:border-b-0"
-        style={{ display: panels.left ? undefined : "none", gridColumn: 1, gridRow: sideRow }}
+        style={{ gridColumn: 1, gridRow: "2 / span 2" }}
       >
-        <ComponentPalette />
-        <PresetSelector />
+        {leftOpen ? (
+          <div className="flex min-h-0 flex-1 flex-col">
+            <ComponentPalette onCollapse={() => setOpen("left", false)} />
+            <PresetSelector />
+          </div>
+        ) : (
+          <CollapsedStrip side="left" label="Tampilkan panel komponen" onOpen={() => setOpen("left", true)} />
+        )}
       </aside>
-      <main className="min-h-0 min-w-0 flex-1" style={{ gridColumn: mainColumn, gridRow: 2 }}>
+      <main className="min-h-0 min-w-0 flex-1" style={{ gridColumn: 2, gridRow: 2 }}>
         <CircuitCanvas />
       </main>
       <aside
         className="h-[22dvh] shrink-0 overflow-y-auto border-t border-zinc-300 md:h-auto md:min-h-0 md:border-t-0 md:border-l"
-        style={{ display: panels.right ? undefined : "none", gridColumn: rightColumn, gridRow: sideRow }}
+        style={{ gridColumn: 3, gridRow: "2 / span 2" }}
       >
-        <PropertyInspector />
+        {rightOpen ? (
+          <PropertyInspector onCollapse={() => setOpen("right", false)} />
+        ) : (
+          <CollapsedStrip side="right" label="Tampilkan panel inspector" onOpen={() => setOpen("right", true)} />
+        )}
       </aside>
       <div
         className="h-[20dvh] shrink-0 border-t border-zinc-300 md:h-auto md:min-h-0"
-        style={{ display: panels.bottom ? undefined : "none", gridColumn: mainColumn, gridRow: 3 }}
+        style={{ gridColumn: 2, gridRow: 3 }}
       >
-        <Oscilloscope />
+        {bottomOpen ? (
+          <Oscilloscope onCollapse={() => setOpen("bottom", false)} />
+        ) : (
+          <CollapsedStrip side="bottom" label="Tampilkan panel osiloskop" onOpen={() => setOpen("bottom", true)} />
+        )}
       </div>
     </div>
   );

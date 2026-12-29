@@ -4,6 +4,7 @@ import { getCircuitState, simulationSource } from "../../state";
 import type { WaveformPoint } from "../../types";
 import { formatSI } from "../../utils";
 import { RingBuffer } from "./waveformBuffer";
+import { PanelToggle } from "../toolbar/PanelIcon";
 
 const WINDOWS = [1, 5, 20];
 const SAMPLES_PER_WINDOW = 800;
@@ -135,7 +136,7 @@ function drawPlot(
   ctx.restore();
 }
 
-export function Oscilloscope() {
+export function Oscilloscope({ onCollapse }: { onCollapse?: () => void }) {
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const bufferRef = useRef(new RingBuffer<WaveformPoint>(1000));
   const [span, setSpan] = useState(5);
@@ -192,7 +193,10 @@ export function Oscilloscope() {
   return (
     <section aria-label="Osiloskop" className="flex h-full min-h-0 flex-col">
       <div className="flex items-center justify-between border-b border-zinc-200 px-3 py-1">
-        <h2 className="text-xs font-semibold text-zinc-500">Osiloskop</h2>
+        <div className="flex items-center gap-1">
+          {onCollapse && <PanelToggle side="bottom" label="Sembunyikan panel osiloskop" onClick={onCollapse} />}
+          <h2 className="text-xs font-semibold text-zinc-500">Osiloskop</h2>
+        </div>
         <div className="flex">
           {WINDOWS.map((w) => (
             <button
