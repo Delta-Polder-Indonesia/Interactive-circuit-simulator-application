@@ -53,6 +53,20 @@ const MIN_CURRENT = 1e-6;
 /** Menganimasikan titik arus; arah mengikuti tanda arus (from -> to positif). */
 export class CurrentAnimator {
   private phases = new Map<string, number>();
+  private retainedIds: string[] = [];
+
+  retain(activeIds: readonly string[]): void {
+    const unchanged =
+      activeIds.length === this.retainedIds.length &&
+      activeIds.every((id, index) => id === this.retainedIds[index]);
+    if (unchanged) return;
+
+    this.retainedIds = [...activeIds];
+    const active = new Set(activeIds);
+    for (const id of this.phases.keys()) {
+      if (!active.has(id)) this.phases.delete(id);
+    }
+  }
 
   draw(ctx: CanvasRenderingContext2D, id: string, path: Point[], current: number, elapsed: number): void {
     if (Math.abs(current) < MIN_CURRENT) return;

@@ -144,6 +144,8 @@ export class SimulationEngine {
     this.accumulator = 0;
     this.reactive = createReactiveState();
     this.diodes = {};
+    this.controlled = {};
+    this.fuses = {};
     this.lastSampleTime = -Infinity;
     this.resetListeners.forEach((listener) => listener());
     this.evaluate();
