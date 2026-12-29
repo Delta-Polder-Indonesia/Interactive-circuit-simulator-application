@@ -1,5 +1,6 @@
 import { useSyncExternalStore } from "react";
 import { CATALOG, createComponent, pinKey } from "../components-catalog";
+import { SWITCH_VARIANT_TYPES } from "../components-catalog/variants-switch";
 import { SimulationEngine } from "../core";
 import type {
   Circuit,
@@ -49,10 +50,10 @@ function subscribe(listener: () => void): () => void {
   return () => listeners.delete(listener);
 }
 
-function setState(patch: Partial<CircuitStoreState>): void {
+function setState(patch: Partial<CircuitStoreState>, syncSimulation = true): void {
   const previous = state;
   state = { ...state, ...patch };
-  if (previous.components !== state.components || previous.wires !== state.wires) {
+  if (syncSimulation && (previous.components !== state.components || previous.wires !== state.wires)) {
     engine.setCircuit(state.components, state.wires);
   }
   listeners.forEach((listener) => listener());
@@ -134,7 +135,7 @@ export const circuitActions = {
   moveComponent(id: string, position: Point): void {
     const current = state.components.find((c) => c.id === id);
     if (!current || (current.position.x === position.x && current.position.y === position.y)) return;
-    setState({ components: replaceComponent(id, (c) => ({ ...c, position })) });
+    setState({ components: replaceComponent(id, (c) => ({ ...c, position })) }, false);
   },
   updateProps<K extends ComponentType>(id: string, patch: Partial<ComponentPropsMap[K]>): void {
     setState({
@@ -143,8 +144,9 @@ export const circuitActions = {
   },
   toggleSwitch(id: string): void {
     const target = state.components.find((c) => c.id === id);
-    if (target?.type === "switch") {
-      circuitActions.updateProps<"switch">(id, { closed: !target.props.closed });
+    if (target && (target.type === "switch" || SWITCH_VARIANT_TYPES.has(target.type))) {
+      const closed = (target.props as { closed: boolean }).closed;
+      circuitActions.updateProps(target.type, { closed: !closed } as never);
     }
   },
   rotate(): void {
