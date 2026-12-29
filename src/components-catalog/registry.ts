@@ -1,7 +1,7 @@
 import type { ComponentCategory, ComponentDefinition, ComponentType, PinDefinition } from "../types";
 import { capacitor } from "./capacitor";
 import { diode } from "./diode";
-import { schottkyDiode, tvsDiode, vccs } from "./advanced";
+import { schottkyDiode, tvsDiode, vccs, jfetN, jfetP, igbtN } from "./advanced";
 import { ground } from "./ground";
 import { inductor } from "./inductor";
 import { led } from "./led";
@@ -335,6 +335,9 @@ export const CATALOG: Catalog = {
   schottkyDiode,
   tvsDiode,
   vccs,
+  jfetN,
+  jfetP,
+  igbtN,
   switch: switchComponent,
   ground,
   acVoltageSource,
@@ -654,6 +657,9 @@ export const PIN_DEFINITIONS: Record<ComponentType, readonly PinDefinition[]> = 
   schottkyDiode: schottkyDiode.pins,
   tvsDiode: tvsDiode.pins,
   vccs: vccs.pins,
+  jfetN: jfetN.pins,
+  jfetP: jfetP.pins,
+  igbtN: igbtN.pins,
   switch: switchComponent.pins,
   ground: ground.pins,
   acVoltageSource: acVoltageSource.pins,
@@ -1054,7 +1060,7 @@ export const COMPONENT_CATEGORIES: readonly ComponentCategoryGroup[] = [
       "bjtNpn", "bjtPnp", "mosfetN", "mosfetP", "transistorNpnCircle", "transistorNpnPlain",
       "transistorPnpCircle", "transistorPnpPlain", "mosfetNBarrier", "mosfetPBarrier", "mosfetCircleN1", "mosfetCircleN2",
       "mosfetCircleN3", "mosfetCircleN4", "mosfetCircleN5", "mosfetCircleN6", "mosfetCircleN7", "mosfetCircleN8",
-      "mosfetCircleN9", "mosfetCircleP1", "mosfetNChannel", "mosfetNChannelAlt", "mosfetPChannel", "mosfetPChannelAlt",
+      "mosfetCircleN9", "mosfetCircleP1", "mosfetNChannel", "mosfetNChannelAlt", "mosfetPChannel", "mosfetPChannelAlt", "jfetN", "jfetP", "igbtN",
       "phototransistor"
     ],
   },
