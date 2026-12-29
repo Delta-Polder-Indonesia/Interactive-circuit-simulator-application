@@ -228,6 +228,12 @@ export class SimulationEngine {
     // Lampirkan tegangan per pin ke reading komponennya (untuk simbol display).
     const readings = { ...result.readings };
     for (const [compId, pinIds] of Object.entries(this.componentPinIds)) {
+      // BJT/MOSFET diuraikan menjadi satu elemen internal dengan ID turunan.
+      // Alias hanya bila tepat satu elemen; arus/power multi-cabang tidak tunggal.
+      if (!readings[compId]) {
+        const derived = this.netlist.elements.filter((element) => element.id.startsWith(compId + "-"));
+        if (derived.length === 1) readings[compId] = readings[derived[0].id];
+      }
       const reading = readings[compId];
       if (!reading) continue;
       const own: Record<string, number> = {};
