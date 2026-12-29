@@ -62,19 +62,19 @@ Jika ada satu saja commit yang tidak cocok, **hentikan proses** — jangan commi
 
 ## Komponen yang tersedia
 
-Palet komponen dikelompokkan sebagai berikut (313 jenis, 22 grup). Simbol-simbolnya diadopsi dari pustaka komponen elektro (draw.io): setiap gaya simbol (IEC/ANSI/bentuk paket) menjadi entri palet sendiri, dan yang belum punya model khusus memakai model terdekat (resistor/dioda/saklar/sumber/VCVS/RL).
+Palet komponen dikelompokkan sebagai berikut (323 jenis, 22 grup). Simbol-simbolnya diadopsi dari pustaka komponen elektro (draw.io): setiap gaya simbol (IEC/ANSI/bentuk paket) menjadi entri palet sendiri, dan yang belum punya model khusus memakai model terdekat (resistor/dioda/saklar/sumber/VCVS/RL).
 
-- **Sumber Tegangan & Arus** — Sumber DC/AC (sinus/kotak/segitiga/pulsa), Sumber Arus DC/AC, Generator Fungsi (23 jenis)
+- **Sumber Tegangan & Arus** — Sumber DC/AC (sinus/kotak/segitiga/pulsa), Sumber Arus DC/AC, Generator Fungsi dan VCCS (24 jenis)
 - **Baterai & Sel Surya** — Baterai (dengan resistansi internal, banyak gaya), Sel Surya (7 jenis)
 - **Ground** — Ground ANSI/segitiga/chassis/garis (8 jenis)
 - **Antena** — Antena Y, dipol, loop, monopol, terminal antena (6 jenis)
 - **Resistor & Potensiometer** — Resistor (IEC/ANSI/fusible/tap/tapak tengah), Resistor Variabel, Potensiometer geser/putar (25 jenis)
 - **Kapasitor** — Kapasitor polar/ganda/feedthrough/seri, Kapasitor Variabel (17 jenis)
 - **Induktor** — Induktor inti/batang/kopling, Induktor Variabel (18 jenis)
-- **Transformator** — Transformator inti/lilitan/tap/variabel/3-fasa (10 jenis)
+- **Transformator** — Transformator inti udara/ferit/toroidal, variabel, indikator tap, simbol 3-fasa ekuivalen, dan autotransformator 3-terminal (14 jenis)
 - **Kristal** — Kristal berbagai paket (7 jenis)
-- **Dioda & LED** — Dioda/Zener/DIAC (banyak gaya), LED (panah/lingkaran/kubah), Fotodioda (24 jenis)
-- **Transistor & MOSFET** — BJT NPN/PNP, MOSFET-N/P (lingkaran/kanal tebal), Fototransistor (25 jenis)
+- **Dioda & LED** — Dioda/Zener/DIAC (banyak gaya), LED (panah/lingkaran/kubah), Fotodioda, Schottky, dan TVS satu arah (26 jenis)
+- **Transistor & MOSFET** — BJT NPN/PNP, MOSFET-N/P (lingkaran/kanal tebal), Fototransistor, JFET kanal-N/P, dan IGBT kanal-N (28 jenis)
 - **IC & Penguat** — Op-Amp & Komparator (banyak gaya), IC Voltage Regulator (tetap/adjustable/negatif), Optocoupler (12 jenis)
 - **Tabung Vakum** — Dioda, Trioda, Trioda Ganda, Tetroda, Pentoda, Tabung Foto (7 jenis)
 - **Saklar** — SPST (pisau/tekan/pemutus/reed, dll.), SPDT, DPDT, Saklar Pemutar 2–4 kontak (48 jenis)
@@ -87,4 +87,4 @@ Palet komponen dikelompokkan sebagai berikut (313 jenis, 22 grup). Simbol-simbol
 - **Terminal** — Terminal T, garpu, pisau, blok terminal (5 jenis)
 - **Konektor & Soket** — Konektor, steker, jumper, soket USB/D-Sub/stopkontak (18 jenis)
 
-Transistor, relai, op-amp, optocoupler, trioda, dan gerbang logika/flip-flop memakai model ideal yang disederhanakan (saklar terkendali untuk transistor/relai/optocoupler/trioda, VCVS untuk op-amp, sumber tegangan logika untuk gerbang; flip-flop D/JK/T dipicu tepi naik clock dan SR adalah latch peka level) — lihat deskripsi tiap komponen di palet/inspector. Sekering putus otomatis bila arus melebihi rating (tekan **Reset** untuk mengganti).
+Model komponen bersifat edukatif dan disederhanakan: JFET/IGBT memakai saklar terkendali, VCCS memakai stamping MNA, dioda Schottky/TVS memakai model piecewise-linear, sedangkan transistor/relai/optocoupler/trioda dan gerbang logika/flip-flop memakai model ideal yang dijelaskan di palet/inspector. Transformator memakai model ideal; varian 3-fasa hanya ekuivalen satu pasangan primer-sekunder, sedangkan autotransformator memiliki terminal bersama yang benar-benar terhubung. Model transformator belum mencakup rugi tembaga/inti, saturasi, induktansi bocor, inrush, atau respons frekuensi. Flip-flop D/JK/T dipicu tepi naik clock dan SR adalah latch peka level. Sekering putus otomatis bila arus melebihi rating (tekan **Reset** untuk mengganti).
