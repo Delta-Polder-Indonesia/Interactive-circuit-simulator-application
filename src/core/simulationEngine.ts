@@ -1,4 +1,5 @@
 import { getPins } from "../components-catalog";
+import { GROUND_FAMILY } from "../components-catalog/ground";
 import type {
   CircuitComponent,
   ControlledStates,
@@ -40,6 +41,7 @@ export class SimulationEngine {
   private wires: Wire[] = [];
   private groundPins = new Set<string>();
   private elementPins: Record<string, readonly [string, string]> = {};
+  private componentPinIds: Record<string, string[]> = {};
   private reactive: ReactiveState = createReactiveState();
   private diodes: DiodeStates = {};
   private controlled: ControlledStates = {};
@@ -95,8 +97,11 @@ export class SimulationEngine {
     this.wires = wires;
     this.groundPins = new Set();
     this.elementPins = {};
+    this.componentPinIds = {};
     for (const component of components) {
-      if (component.type === "ground") this.groundPins.add(getPins(component)[0].key);
+      const pins = getPins(component);
+      this.componentPinIds[component.id] = pins.map((pin) => pin.pinId);
+      if (GROUND_FAMILY.has(component.type)) this.groundPins.add(pins[0].key);
     }
     for (const element of this.netlist.elements) {
       this.elementPins[element.id] = [element.pinA, element.pinB];
@@ -218,11 +223,20 @@ export class SimulationEngine {
     this.reportedError = null;
     const pinVoltages: Record<string, number> = {};
     for (const [key, node] of Object.entries(this.netlist.pinNode)) pinVoltages[key] = result.nodeVoltages[node];
+    // Lampirkan tegangan per pin ke reading komponennya (untuk simbol display).
+    const readings = { ...result.readings };
+    for (const [compId, pinIds] of Object.entries(this.componentPinIds)) {
+      const reading = readings[compId];
+      if (!reading) continue;
+      const own: Record<string, number> = {};
+      for (const pinId of pinIds) own[pinId] = pinVoltages[`${compId}:${pinId}`] ?? 0;
+      readings[compId] = { ...reading, pinVoltages: own };
+    }
     this.state = {
       time: this.time,
       error: null,
       pinVoltages,
-      readings: result.readings,
+      readings,
       wireCurrents: computeWireCurrents(
         this.netlist,
         this.wires,

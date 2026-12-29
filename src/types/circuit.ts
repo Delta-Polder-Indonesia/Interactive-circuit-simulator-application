@@ -18,6 +18,24 @@ export interface LogicGateProps {
   thresholdVoltage: number;
 }
 
+
+export interface ResistorProps { resistance: number }
+export interface VariableResistorProps { resistance: number }
+export interface PotentiometerProps { totalResistance: number; position: number }
+export interface TapChainProps { totalResistance: number }
+export interface ThermistorProps { resistanceAt25: number; temperature: number; beta: number }
+export interface CapacitorProps { capacitance: number; initialVoltage: number }
+export interface VariableCapacitorProps { capacitance: number }
+export interface InductorProps { inductance: number }
+export interface VariableInductorProps { inductance: number }
+export interface TransformerProps { turnsRatio: number }
+export interface RlLoadProps { resistance: number; inductance: number }
+export interface SwitchProps { closed: boolean }
+export interface SpdtProps { position: "NO" | "NC" }
+export interface LampProps { resistance: number }
+export interface FuseProps { rating: number; resistance: number }
+export interface DiodeProps { forwardVoltage: number; onResistance: number; maxCurrent: number }
+
 export interface ComponentPropsMap {
   resistor: { resistance: number };
   capacitor: { capacitance: number; initialVoltage: number };
@@ -75,6 +93,71 @@ export interface ComponentPropsMap {
     maxLedCurrent: number;
   };
   triode: { thresholdVoltage: number; onResistance: number };
+  // --- Varian pasif dari pustaka komponen elektro (Batch 1-3) ---
+  resistorAnsi: ResistorProps;
+  resistorIec: ResistorProps;
+  resistorFusible: ResistorProps;
+  resistorFilled: ResistorProps;
+  resistorHeater: ResistorProps;
+  linkDotted: ResistorProps;
+  busbar: ResistorProps;
+  railPair: ResistorProps;
+  rheostatBox: VariableResistorProps;
+  resistorTapArrow: VariableResistorProps;
+  rheostatAnsi: VariableResistorProps;
+  potentiometerSlide: VariableResistorProps;
+  variableResistorIec: VariableResistorProps;
+  variableResistorBox: VariableResistorProps;
+  variableResistorZigzag: VariableResistorProps;
+  variableResistorAlt: VariableResistorProps;
+  variableResistorAlt2: VariableResistorProps;
+  variableResistorCross: VariableResistorProps;
+  resistorCenterTap: PotentiometerProps;
+  resistorCenterPin: PotentiometerProps;
+  resistorTapDown: PotentiometerProps;
+  resistorTapChain: TapChainProps;
+  thermistorBeads: ThermistorProps;
+  capacitorCurved: CapacitorProps;
+  capacitorPolarized: CapacitorProps;
+  capacitorTwin: CapacitorProps;
+  capacitorPolarizedAlt: CapacitorProps;
+  capacitorFilled: CapacitorProps;
+  capacitorFeedthrough: CapacitorProps;
+  capacitorGanged: CapacitorProps;
+  capacitorSeries: CapacitorProps;
+  capacitorBipolar: CapacitorProps;
+  capacitorBipolarAlt: CapacitorProps;
+  variableCapacitorAlt: VariableCapacitorProps;
+  variableCapacitorKnob: VariableCapacitorProps;
+  variableElectrolytic: VariableCapacitorProps;
+  variableCapacitorAlt2: VariableCapacitorProps;
+  variableElectrolyticAlt: VariableCapacitorProps;
+  inductorSmooth: InductorProps;
+  inductorLoops: InductorProps;
+  inductorBar: InductorProps;
+  inductorFeet: InductorProps;
+  inductorSide: InductorProps;
+  inductorCoupled: InductorProps;
+  inductorOverlapH: InductorProps;
+  inductorOverlapV: InductorProps;
+  inductorCore: InductorProps;
+  inductorCoilsCircle: InductorProps;
+  inductorSideCoils: InductorProps;
+  inductorBumpsSmall: InductorProps;
+  inductorTwinC: InductorProps;
+  variableInductorAlt: VariableInductorProps;
+  variableInductorOverlap: VariableInductorProps;
+  variableInductorCircle: VariableInductorProps;
+  rlMachine: RlLoadProps;
+  transformerCore: TransformerProps;
+  transformerLoops: TransformerProps;
+  transformerArcs: TransformerProps;
+  transformerPlain: TransformerProps;
+  transformerVariable: TransformerProps;
+  transformerTap: TransformerProps;
+  transformerThreePhase: TransformerProps;
+  transformerTripleCircle: TransformerProps;
+  transformerTapBox: TransformerProps;
 }
 
 export type ComponentType = keyof ComponentPropsMap;
@@ -250,6 +333,7 @@ export type ComponentCategory =
   | "Saklar & Relai"
   | "Sensor & Pengukur"
   | "Beban & Output"
+  | "Terminal & Konektor"
   | "Logika Digital";
 
 export interface ComponentDefinition<K extends ComponentType> {

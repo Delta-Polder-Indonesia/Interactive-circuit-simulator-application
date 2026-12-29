@@ -13,6 +13,8 @@ export interface ComponentReading {
    * Bila ada, dipakai untuk injeksi arus kabel per pin (mis. transformator).
    */
   pinCurrents?: Record<string, number>;
+  /** Tegangan tiap pin komponen ini (kunci id pin) — untuk simbol display multi-pin. */
+  pinVoltages?: Record<string, number>;
 }
 
 export type SolverResult =

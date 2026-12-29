@@ -46,7 +46,7 @@ export function getBounds(component: CircuitComponent): Bounds {
   const horizontal = component.rotation === 0 || component.rotation === 180;
   const isGround = component.type === "ground";
   const wide =
-    component.type === "transformer" ||
+    component.type.startsWith("transformer") ||
     component.type === "opamp" ||
     component.type === "relay" ||
     component.type === "optocoupler" ||
