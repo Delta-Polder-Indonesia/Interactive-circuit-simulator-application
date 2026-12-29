@@ -44,10 +44,11 @@ export interface Bounds {
 
 export function getBounds(component: CircuitComponent): Bounds {
   const horizontal = component.rotation === 0 || component.rotation === 180;
-  const isGround = component.type === "ground";
+  const isGround = component.type === "ground" || component.type.startsWith("ground");
   const wide =
     component.type.startsWith("transformer") ||
-    component.type === "opamp" ||
+    component.type.startsWith("opamp") ||
+    component.type === "bufferBlock" ||
     component.type === "relay" ||
     component.type === "optocoupler" ||
     component.type === "triode" ||
@@ -55,8 +56,9 @@ export function getBounds(component: CircuitComponent): Bounds {
     component.type.endsWith("FlipFlop") ||
     component.type === "bufferGate";
   const sevenSeg = component.type.startsWith("sevenSegment");
+  const tall = component.type.startsWith("antenna") || component.type === "terminalBlock4";
   const baseHalfW = sevenSeg ? 46 : wide ? 46 : 34;
-  const baseHalfH = sevenSeg ? 68 : wide ? 28 : 20;
+  const baseHalfH = sevenSeg ? 68 : tall ? 46 : wide ? 28 : 20;
   const halfW = isGround ? 18 : horizontal ? baseHalfW : baseHalfH;
   const halfH = isGround ? 18 : horizontal ? baseHalfH : baseHalfW;
   const { x, y } = component.position;

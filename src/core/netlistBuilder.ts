@@ -36,6 +36,30 @@ import {
   TUBE_DIODE_TYPES,
   ZENER_VARIANT_TYPES,
 } from "../components-catalog/variants-semiconductor";
+import {
+  AC_SOURCE_VARIANT_TYPES,
+  AMMETER_VARIANT_TYPES,
+  ANTENNA_TYPES,
+  BATTERY_VARIANT_TYPES,
+  CONNECTOR_SHORT_TYPES,
+  CONNECTOR_SWITCH_TYPES,
+  CRYSTAL_VARIANT_TYPES,
+  CURRENT_SOURCE_VARIANT_TYPES,
+  FUSE_VARIANT_TYPES,
+  GROUND_VARIANT_TYPES,
+  IMPEDANCE_LOAD_TYPES,
+  LAMP_VARIANT_TYPES,
+  LDR_SOURCE_VARIANT_TYPES,
+  LOAD_BOX_TYPES,
+  OPAMP_VARIANT_TYPES,
+  PHOTODIODE_CIRCLE_TYPES,
+  SOCKET_TYPES,
+  SPEAKER_VARIANT_TYPES,
+  TERMINAL_T_TYPES,
+  THERMISTOR_CIRCLE_TYPES,
+  VOLTAGE_SOURCE_VARIANT_TYPES,
+  VOLTMETER_VARIANT_TYPES,
+} from "../components-catalog/variants-source";
 import type {
   CircuitComponent,
   CircuitNode,
@@ -243,6 +267,79 @@ function toElements(component: CircuitComponent, pins: Pin[], nodeOf: PinNode): 
     return pins
       .filter((pin) => pin.pinId !== "com")
       .map((pin, i) => two(i === 0 ? "" : `seg-${pin.pinId}`, common, pin, { kind: "resistor", resistance }));
+  }
+  if (VOLTAGE_SOURCE_VARIANT_TYPES.has(component.type)) {
+    return [two("", pins[0], pins[1], { kind: "voltageSource", voltage: (component.props as { voltage: number }).voltage })];
+  }
+  if (CURRENT_SOURCE_VARIANT_TYPES.has(component.type)) {
+    return [two("", pins[0], pins[1], { kind: "currentSource", current: (component.props as { current: number }).current })];
+  }
+  if (AC_SOURCE_VARIANT_TYPES.has(component.type) || ANTENNA_TYPES.has(component.type)) {
+    return [two("", pins[0], pins[1], { kind: "acVoltageSource", ...(component.props as object) })];
+  }
+  if (BATTERY_VARIANT_TYPES.has(component.type)) {
+    const p = component.props as { voltage: number; internalResistance: number };
+    return [two("", pins[0], pins[1], { kind: "voltageSource", voltage: p.voltage, internalResistance: p.internalResistance })];
+  }
+  if (AMMETER_VARIANT_TYPES.has(component.type)) {
+    return [two("", pins[0], pins[1], { kind: "resistor", resistance: (component.props as { resistance: number }).resistance })];
+  }
+  if (VOLTMETER_VARIANT_TYPES.has(component.type)) {
+    return [two("", pins[0], pins[1], { kind: "resistor", resistance: (component.props as { internalResistance: number }).internalResistance })];
+  }
+  if (THERMISTOR_CIRCLE_TYPES.has(component.type)) {
+    const p = component.props as { resistanceAt25: number; temperature: number; beta: number };
+    const kelvin = p.temperature + 273.15;
+    const resistance = p.resistanceAt25 * Math.exp(p.beta * (1 / kelvin - 1 / 298.15));
+    return [two("", pins[0], pins[1], { kind: "resistor", resistance: clampResistance(resistance) })];
+  }
+  if (OPAMP_VARIANT_TYPES.has(component.type)) {
+    const p = component.props as { gain: number; saturationVoltage: number };
+    return [two("", byId("out"), byId("ref"), { kind: "vcvs", controlP: nodeOf(byId("inp")), controlN: nodeOf(byId("inn")), gain: p.gain, saturationVoltage: p.saturationVoltage })];
+  }
+  if (CRYSTAL_VARIANT_TYPES.has(component.type)) {
+    const p = component.props as { frequency: number; capacitance: number; resistance: number };
+    const inductance = 1 / ((2 * Math.PI * p.frequency) ** 2 * p.capacitance);
+    return [two("", pins[0], pins[1], { kind: "crystal", resistance: p.resistance, inductance, capacitance: p.capacitance })];
+  }
+  if (FUSE_VARIANT_TYPES.has(component.type)) {
+    const p = component.props as { resistance: number; rating: number };
+    return [two("", pins[0], pins[1], { kind: "fuse", resistance: p.resistance, rating: p.rating })];
+  }
+  if (LAMP_VARIANT_TYPES.has(component.type) || LOAD_BOX_TYPES.has(component.type)) {
+    return [two("", pins[0], pins[1], { kind: "resistor", resistance: (component.props as { resistance: number }).resistance })];
+  }
+  if (SPEAKER_VARIANT_TYPES.has(component.type) || IMPEDANCE_LOAD_TYPES.has(component.type)) {
+    const p = component.props as { resistance: number; inductance: number };
+    return [two("", pins[0], pins[1], { kind: "rlLoad", resistance: p.resistance, inductance: p.inductance })];
+  }
+  if (PHOTODIODE_CIRCLE_TYPES.has(component.type)) {
+    const p = component.props as { forwardVoltage: number; onResistance: number; shortCircuitCurrent: number; lightLevel: number };
+    return [two("", pins[0], pins[1], { kind: "photodiode", forwardVoltage: p.forwardVoltage, onResistance: p.onResistance, photoCurrent: (p.shortCircuitCurrent * p.lightLevel) / 100 })];
+  }
+  if (LDR_SOURCE_VARIANT_TYPES.has(component.type)) {
+    const p = component.props as { darkResistance: number; illuminatedResistance: number; lightLevel: number };
+    const t = Math.min(1, Math.max(0, p.lightLevel / 100));
+    const resistance = Math.exp(Math.log(p.darkResistance) * (1 - t) + Math.log(p.illuminatedResistance) * t);
+    return [two("", pins[0], pins[1], { kind: "resistor", resistance: clampResistance(resistance) })];
+  }
+  if (GROUND_VARIANT_TYPES.has(component.type)) {
+    return [];
+  }
+  if (CONNECTOR_SHORT_TYPES.has(component.type)) {
+    return [two("", pins[0], pins[1], { kind: "resistor", resistance: 0.01 })];
+  }
+  if (TERMINAL_T_TYPES.has(component.type)) {
+    return [
+      two("", byId("a"), byId("b"), { kind: "resistor", resistance: 0.01 }),
+      two("c", byId("a"), byId("c"), { kind: "resistor", resistance: 0.01 }),
+    ];
+  }
+  if (CONNECTOR_SWITCH_TYPES.has(component.type)) {
+    return [two("", pins[0], pins[1], { kind: "switch", closed: (component.props as { closed: boolean }).closed })];
+  }
+  if (SOCKET_TYPES.has(component.type)) {
+    return pins.slice(1).map((pin, i) => two(i === 0 ? "" : `iso-${pin.pinId}`, pins[0], pin, { kind: "resistor", resistance: 1e9 }));
   }
 
   switch (component.type) {
