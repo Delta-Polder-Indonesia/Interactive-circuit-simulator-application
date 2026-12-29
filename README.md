@@ -62,14 +62,14 @@ Jika ada satu saja commit yang tidak cocok, **hentikan proses** — jangan commi
 
 ## Komponen yang tersedia
 
-Palet komponen dikelompokkan sebagai berikut (44 jenis):
+Palet komponen dikelompokkan sebagai berikut (51 jenis):
 
 - **Sumber & Daya** — Sumber DC, Sumber AC (sinus/kotak/segitiga), Baterai (dengan resistansi internal), Sumber Arus DC, Sumber Arus AC, Sel Surya, Ground
 - **Pasif** — Resistor, Resistor Variabel, Potensiometer, Kapasitor, Kapasitor Variabel, Induktor, Induktor Variabel, Kristal, Transformator
-- **Aktif & Semikonduktor** — Dioda, Dioda Zener, LED, Fotodioda, Transistor NPN, Transistor PNP, MOSFET-N, MOSFET-P, Op-Amp
+- **Aktif & Semikonduktor** — Dioda, Dioda Zener, LED, Fotodioda, Transistor NPN, Transistor PNP, MOSFET-N, MOSFET-P, Op-Amp, Optocoupler, Trioda (Tabung Vakum)
 - **Saklar & Relai** — Saklar, Saklar SPDT, Relai, Sekering
 - **Sensor & Pengukur** — LDR (Fotoresistor), Termistor NTC, Amperemeter, Voltmeter
 - **Beban & Output** — Lampu Pijar, Buzzer, Speaker, Motor DC
-- **Logika Digital** — Gerbang AND, OR, NAND, NOR, XOR, NOT, Buffer
+- **Logika Digital** — Gerbang AND, OR, NAND, NOR, XOR, XNOR, NOT, Buffer, Flip-Flop D, JK, SR, dan T
 
-Transistor, relai, op-amp, dan gerbang logika memakai model ideal yang disederhanakan (saklar terkendali untuk transistor/relai, VCVS untuk op-amp, sumber tegangan logika untuk gerbang) — lihat deskripsi tiap komponen di palet/inspector. Sekering putus otomatis bila arus melebihi rating (tekan **Reset** untuk mengganti).
+Transistor, relai, op-amp, optocoupler, trioda, dan gerbang logika/flip-flop memakai model ideal yang disederhanakan (saklar terkendali untuk transistor/relai/optocoupler/trioda, VCVS untuk op-amp, sumber tegangan logika untuk gerbang; flip-flop D/JK/T dipicu tepi naik clock dan SR adalah latch peka level) — lihat deskripsi tiap komponen di palet/inspector. Sekering putus otomatis bila arus melebihi rating (tekan **Reset** untuk mengganti).

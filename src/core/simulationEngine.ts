@@ -14,7 +14,7 @@ import type {
 } from "../types";
 import { solveStep } from "./mnaMatrix";
 import { buildNetlist } from "./netlistBuilder";
-import { commitReactiveState, createReactiveState } from "./transientModel";
+import { commitFlipFlopState, commitReactiveState, createReactiveState } from "./transientModel";
 import { computeWireCurrents } from "./wireCurrents";
 
 type Listener = () => void;
@@ -105,6 +105,7 @@ export class SimulationEngine {
     for (const record of [
       this.reactive.capacitorVoltage,
       this.reactive.inductorCurrent,
+      this.reactive.flipFlopState,
       this.diodes,
       this.controlled,
       this.fuses,
@@ -176,6 +177,7 @@ export class SimulationEngine {
     if (!result.ok) return result;
     const currents = Object.fromEntries(Object.entries(result.readings).map(([id, r]) => [id, r.current]));
     commitReactiveState(this.netlist.elements, result.nodeVoltages, currents, this.reactive, this.dt);
+    commitFlipFlopState(this.netlist.elements, result.nodeVoltages, this.reactive);
     this.diodes = result.switchStates.diodes;
     this.controlled = result.switchStates.controlled;
     this.fuses = result.switchStates.fuses;
@@ -188,15 +190,20 @@ export class SimulationEngine {
   }
 
   private evaluate(): void {
-    this.publish(
-      solveStep(
-        this.netlist,
-        this.reactive,
-        { diodes: this.diodes, controlled: this.controlled, fuses: this.fuses },
-        PROBE_DT,
-        this.time,
-      ),
+    const result = solveStep(
+      this.netlist,
+      this.reactive,
+      { diodes: this.diodes, controlled: this.controlled, fuses: this.fuses },
+      PROBE_DT,
+      this.time,
     );
+    this.publish(result);
+    // Probe ditampilkan langsung saat jeda (seperti gerbang logika): keadaan
+    // flip-flop ikut disimpan agar latch menahan nilai dan tepi clock yang
+    // sudah tampil saat jeda tidak terhitung dua kali ketika simulasi berjalan.
+    if (result.ok) {
+      commitFlipFlopState(this.netlist.elements, result.nodeVoltages, this.reactive);
+    }
     this.notify();
   }
 

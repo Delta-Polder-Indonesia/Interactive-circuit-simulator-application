@@ -19,9 +19,16 @@ export type SolverResult =
   | { ok: true; solution: number[] }
   | { ok: false; message: string };
 
+/** Memori flip-flop: nilai Q saat ini dan level clock pada langkah sebelumnya (deteksi tepi naik). */
+export interface FlipFlopMemory {
+  q: boolean;
+  prevClock: boolean;
+}
+
 export interface ReactiveState {
   capacitorVoltage: Record<string, number>;
   inductorCurrent: Record<string, number>;
+  flipFlopState: Record<string, FlipFlopMemory>;
 }
 
 /** Keadaan dioda: 0 = mati, 1 = maju, 2 = breakdown (zener). */

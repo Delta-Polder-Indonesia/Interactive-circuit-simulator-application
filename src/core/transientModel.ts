@@ -1,4 +1,4 @@
-import type { NetlistElement, ReactiveState } from "../types";
+import type { FlipFlopKind, FlipFlopMemory, NetlistElement, ReactiveState } from "../types";
 
 /** Model pendamping (companion): i(a->b) = conductance * v(a,b) + currentSource. */
 export interface CompanionModel {
@@ -44,7 +44,69 @@ export function crystalCompanion(
 }
 
 export function createReactiveState(): ReactiveState {
-  return { capacitorVoltage: {}, inductorCurrent: {} };
+  return { capacitorVoltage: {}, inductorCurrent: {}, flipFlopState: {} };
+}
+
+/**
+ * Nilai Q berikutnya dari sebuah flip-flop.
+ * D/JK/T dipicu tepi naik clock (level clock saat ini vs memori langkah sebelumnya);
+ * SR adalah latch level-sensitive: S = set, R = reset (S didahulukan bila keduanya tinggi).
+ */
+export function nextFlipFlopQ(
+  ffKind: FlipFlopKind,
+  dataLevels: boolean[],
+  clockLevel: boolean,
+  memory: FlipFlopMemory,
+): boolean {
+  switch (ffKind) {
+    case "sr": {
+      const [s, r] = dataLevels;
+      if (s) return true;
+      if (r) return false;
+      return memory.q;
+    }
+    case "d": {
+      return clockLevel && !memory.prevClock ? Boolean(dataLevels[0]) : memory.q;
+    }
+    case "t": {
+      return clockLevel && !memory.prevClock ? !memory.q : memory.q;
+    }
+    case "jk": {
+      if (!(clockLevel && !memory.prevClock)) return memory.q;
+      const [j, k] = dataLevels;
+      if (j && k) return !memory.q;
+      if (j) return true;
+      if (k) return false;
+      return memory.q;
+    }
+  }
+}
+
+export function flipFlopInputsOf(
+  element: Extract<NetlistElement, { kind: "flipFlop" }>,
+  nodeVoltages: number[],
+): { levels: boolean[]; clockLevel: boolean } {
+  return {
+    levels: element.inputs.map((node) => nodeVoltages[node] > element.threshold),
+    clockLevel: element.clock !== null ? nodeVoltages[element.clock] > element.threshold : false,
+  };
+}
+
+/** Menyimpan Q hasil langkah ini dan level clock saat ini untuk deteksi tepi langkah berikutnya. */
+export function commitFlipFlopState(
+  elements: NetlistElement[],
+  nodeVoltages: number[],
+  state: ReactiveState,
+): void {
+  for (const element of elements) {
+    if (element.kind !== "flipFlop") continue;
+    const memory = state.flipFlopState[element.id] ?? { q: false, prevClock: false };
+    const { levels, clockLevel } = flipFlopInputsOf(element, nodeVoltages);
+    state.flipFlopState[element.id] = {
+      q: nextFlipFlopQ(element.ffKind, levels, clockLevel, memory),
+      prevClock: clockLevel,
+    };
+  }
 }
 
 export function previousCapacitorVoltage(

@@ -12,7 +12,9 @@ import { solveLinearSystem } from "./linearSolver";
 import {
   capacitorCompanion,
   crystalCompanion,
+  flipFlopInputsOf,
   inductorCompanion,
+  nextFlipFlopQ,
   previousCapacitorVoltage,
   rlLoadCompanion,
   type CompanionModel,
@@ -25,7 +27,7 @@ const SWITCH_ON_RESISTANCE = 1e-3;
 const CURRENT_NOISE_FLOOR = 5e-8;
 const MAX_ITERATIONS = 60;
 
-type BranchKind = "voltageSource" | "acVoltageSource" | "vcvs" | "logicSource" | "transformer";
+type BranchKind = "voltageSource" | "acVoltageSource" | "vcvs" | "logicSource" | "transformer" | "flipFlop";
 type CompanionElement = Exclude<NetlistElement, { kind: BranchKind }>;
 
 function isBranchElement(element: NetlistElement): element is Extract<NetlistElement, { kind: BranchKind }> {
@@ -34,7 +36,8 @@ function isBranchElement(element: NetlistElement): element is Extract<NetlistEle
     element.kind === "acVoltageSource" ||
     element.kind === "vcvs" ||
     element.kind === "logicSource" ||
-    element.kind === "transformer"
+    element.kind === "transformer" ||
+    element.kind === "flipFlop"
   );
 }
 
@@ -70,6 +73,8 @@ export function evaluateLogic(gate: LogicGateKind, inputs: boolean[]): boolean {
       return !inputs.some(Boolean);
     case "xor":
       return inputs.filter(Boolean).length % 2 === 1;
+    case "xnor":
+      return inputs.filter(Boolean).length % 2 === 0;
     case "not":
       return !inputs[0];
     case "buffer":
@@ -248,7 +253,9 @@ export function solveStep(
   let nextRow = nodeUnknowns;
   for (const element of branchElements) {
     rowOf.set(element.id, nextRow++);
-    if (element.kind === "transformer") secondaryRowOf.set(element.id, nextRow++);
+    if (element.kind === "transformer" || element.kind === "flipFlop") {
+      secondaryRowOf.set(element.id, nextRow++);
+    }
   }
   const size = nextRow;
 
@@ -256,6 +263,7 @@ export function solveStep(
   const controlled = { ...initialSwitches.controlled };
   const fuses = { ...initialSwitches.fuses };
   const logicValue: Record<string, number> = {};
+  const ffQ: Record<string, boolean> = {};
   const vcvsSat: Record<string, -1 | 0 | 1> = {};
 
   let solution: number[] = [];
@@ -311,6 +319,20 @@ export function solveStep(
               element.turnsRatio,
             );
             break;
+          case "flipFlop": {
+            // Dua sumber tegangan logika: Q pada baris utama, Q̅ pada baris sekunder.
+            const q = ffQ[element.id] ?? state.flipFlopState[element.id]?.q ?? false;
+            stampVoltageSource(G, rhs, row, element.a, element.b, q ? element.outputVoltage : 0);
+            stampVoltageSource(
+              G,
+              rhs,
+              secondaryRowOf.get(element.id)!,
+              element.c,
+              element.d,
+              q ? 0 : element.outputVoltage,
+            );
+            break;
+          }
         }
         continue;
       }
@@ -328,6 +350,7 @@ export function solveStep(
     const diodeFlips: Array<{ id: string; desired: number }> = [];
     const controlledFlips: Array<{ id: string; desired: boolean }> = [];
     const logicUpdates: Array<{ id: string; value: number }> = [];
+    const ffUpdates: Array<{ id: string; q: boolean }> = [];
     const vcvsUpdates: Array<{ id: string; saturation: -1 | 0 | 1 }> = [];
     const fuseBlows: string[] = [];
 
@@ -351,6 +374,11 @@ export function solveStep(
         if (desiredValue !== (logicValue[element.id] ?? 0)) {
           logicUpdates.push({ id: element.id, value: desiredValue });
         }
+      } else if (element.kind === "flipFlop") {
+        const memory = state.flipFlopState[element.id] ?? { q: false, prevClock: false };
+        const { levels, clockLevel } = flipFlopInputsOf(element, nodeVoltages);
+        const desiredQ = nextFlipFlopQ(element.ffKind, levels, clockLevel, memory);
+        if (desiredQ !== (ffQ[element.id] ?? memory.q)) ffUpdates.push({ id: element.id, q: desiredQ });
       } else if (element.kind === "vcvs") {
         const raw = element.gain * (nodeVoltages[element.controlP] - nodeVoltages[element.controlN]);
         const desiredSat: -1 | 0 | 1 =
@@ -364,7 +392,12 @@ export function solveStep(
     }
 
     const pending =
-      diodeFlips.length + controlledFlips.length + logicUpdates.length + vcvsUpdates.length + fuseBlows.length;
+      diodeFlips.length +
+      controlledFlips.length +
+      logicUpdates.length +
+      ffUpdates.length +
+      vcvsUpdates.length +
+      fuseBlows.length;
     if (pending === 0) {
       converged = true;
       break;
@@ -376,6 +409,7 @@ export function solveStep(
     for (const flip of diodeFlips.slice(0, flipLimit)) diodes[flip.id] = flip.desired;
     for (const flip of controlledFlips.slice(0, flipLimit)) controlled[flip.id] = flip.desired;
     for (const update of logicUpdates) logicValue[update.id] = update.value;
+    for (const update of ffUpdates) ffQ[update.id] = update.q;
     for (const update of vcvsUpdates) vcvsSat[update.id] = update.saturation;
     for (const id of fuseBlows) fuses[id] = true;
   }
@@ -386,7 +420,7 @@ export function solveStep(
     let current: number;
     let extra: Partial<ComponentReading> = {};
 
-    if (element.kind === "transformer") {
+    if (element.kind === "transformer" || element.kind === "flipFlop") {
       const primaryCurrent = solution[rowOf.get(element.id)!] ?? 0;
       const secondaryCurrent = solution[secondaryRowOf.get(element.id)!] ?? 0;
       readings[element.id] = {
