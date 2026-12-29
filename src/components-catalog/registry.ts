@@ -1,6 +1,7 @@
 import type { ComponentCategory, ComponentDefinition, ComponentType, PinDefinition } from "../types";
 import { capacitor } from "./capacitor";
 import { diode } from "./diode";
+import { schottkyDiode, tvsDiode, vccs } from "./advanced";
 import { ground } from "./ground";
 import { inductor } from "./inductor";
 import { led } from "./led";
@@ -331,6 +332,9 @@ export const CATALOG: Catalog = {
   voltageSource,
   led,
   diode,
+  schottkyDiode,
+  tvsDiode,
+  vccs,
   switch: switchComponent,
   ground,
   acVoltageSource,
@@ -647,6 +651,9 @@ export const PIN_DEFINITIONS: Record<ComponentType, readonly PinDefinition[]> = 
   voltageSource: voltageSource.pins,
   led: led.pins,
   diode: diode.pins,
+  schottkyDiode: schottkyDiode.pins,
+  tvsDiode: tvsDiode.pins,
+  vccs: vccs.pins,
   switch: switchComponent.pins,
   ground: ground.pins,
   acVoltageSource: acVoltageSource.pins,
@@ -966,7 +973,7 @@ export const COMPONENT_CATEGORIES: readonly ComponentCategoryGroup[] = [
   {
     name: "Sumber Tegangan & Arus",
     types: [
-      "voltageSource", "acVoltageSource", "dcCurrentSource", "acCurrentSource", "voltageSourcePlusMinus", "voltageSourceCirclePm",
+      "voltageSource", "acVoltageSource", "dcCurrentSource", "acCurrentSource", "vccs", "voltageSourcePlusMinus", "voltageSourceCirclePm",
       "voltageSourceDiamond", "voltageSourceDiamondPm", "voltageSourceBlock", "voltageSourceV", "currentSourceCircleArrow", "currentSourceCircleDown",
       "currentSourceDiamond", "acSourceCircle", "acSourceSquareCircle", "acSourceTriangleCircle", "acSourceStepCircle", "acSourceStepDownCircle",
       "acSourcePulseCircle", "acSourcePulseDownCircle", "acSourceBlock", "acSourceInline", "functionGenerator"
@@ -1035,7 +1042,7 @@ export const COMPONENT_CATEGORIES: readonly ComponentCategoryGroup[] = [
   {
     name: "Dioda & LED",
     types: [
-      "diode", "zenerDiode", "led", "photodiode", "diodeFilled", "diodePlain",
+      "diode", "zenerDiode", "led", "photodiode", "schottkyDiode", "tvsDiode", "diodeFilled", "diodePlain",
       "diodeSerif", "diodeDoubleBar", "diodeTunnel", "ledArrowSingle", "ledArrowDouble", "ledArrowDoubleAlt",
       "ledArrowsOut", "ledCircle", "ledHalfCircle", "bidirectionalDiode", "bidirectionalDiodeAlt", "zenerHookLeft",
       "zenerHookRight", "zenerHookAlt", "bidirectionalZener", "photodiodeAlt", "ledDome", "photodiodeCircleArrows"

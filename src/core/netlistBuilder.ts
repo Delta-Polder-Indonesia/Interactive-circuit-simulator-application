@@ -418,6 +418,23 @@ function toElements(component: CircuitComponent, pins: Pin[], nodeOf: PinNode): 
       return [two("", pins[0], pins[1], { kind: "diode", ...component.props })];
     case "diode":
       return [two("", pins[0], pins[1], { kind: "diode", ...component.props, maxCurrent: null })];
+    case "schottkyDiode":
+      return [two("", pins[0], pins[1], { kind: "diode", ...component.props })];
+    case "tvsDiode":
+      return [two("", pins[0], pins[1], {
+        kind: "diode",
+        forwardVoltage: component.props.forwardVoltage,
+        onResistance: component.props.onResistance,
+        maxCurrent: null,
+        breakdownVoltage: component.props.breakdownVoltage,
+      })];
+    case "vccs":
+      return [two("", byId("outP"), byId("outN"), {
+        kind: "vccs",
+        controlP: nodeOf(byId("ctrlP")),
+        controlN: nodeOf(byId("ctrlN")),
+        transconductance: component.props.transconductance,
+      })];
     case "zenerDiode":
       return [
         two("", pins[0], pins[1], {
