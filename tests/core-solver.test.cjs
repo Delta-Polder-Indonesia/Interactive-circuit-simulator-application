@@ -3,6 +3,7 @@ const assert = require("node:assert/strict");
 const { solveStep } = require("../.test-dist/core/mnaMatrix.js");
 const { buildNetlist } = require("../.test-dist/core/netlistBuilder.js");
 const { createComponent, getPins } = require("../.test-dist/components-catalog/index.js");
+const { circuitActions, getCircuitState } = require("../.test-dist/state/circuitStore.js");
 
 function solve(elements, nodeCount, controlled = {}, diodes = {}) {
   return solveStep(
@@ -217,4 +218,19 @@ test("normally-on P-channel JFET cuts off when its gate is positive to source", 
   assert.equal(off.converged, true);
   assert.equal(Boolean(off.switchStates.controlled.jfetP), false);
   near(off.readings.jfetP.current, 0, 1e-7);
+});
+
+test("SPST variant toggle updates the selected component by its component ID", () => {
+  circuitActions.addComponent("switchPushButton", { x: 0, y: 0 });
+  const added = getCircuitState().components.at(-1);
+  assert.ok(added);
+  const initial = added.props.closed;
+
+  circuitActions.toggleSwitch(added.id);
+  const toggled = getCircuitState().components.find((item) => item.id === added.id);
+  assert.equal(toggled.props.closed, !initial);
+
+  circuitActions.toggleSwitch(added.id);
+  const restored = getCircuitState().components.find((item) => item.id === added.id);
+  assert.equal(restored.props.closed, initial);
 });

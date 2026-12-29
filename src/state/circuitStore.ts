@@ -146,7 +146,7 @@ export const circuitActions = {
     const target = state.components.find((c) => c.id === id);
     if (target && (target.type === "switch" || SWITCH_VARIANT_TYPES.has(target.type))) {
       const closed = (target.props as { closed: boolean }).closed;
-      circuitActions.updateProps(target.type, { closed: !closed } as never);
+      circuitActions.updateProps(id, { closed: !closed } as never);
     }
   },
   rotate(): void {
