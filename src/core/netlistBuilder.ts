@@ -12,6 +12,12 @@ import {
   TRANSFORMER_VARIANT_TYPES,
   VARIABLE_CAPACITOR_VARIANT_TYPES,
 } from "../components-catalog/variants-passive";
+import {
+  DPDT_VARIANT_TYPES,
+  ROTARY_VARIANT_TYPES,
+  SPDT_VARIANT_TYPES,
+  SWITCH_VARIANT_TYPES,
+} from "../components-catalog/variants-switch";
 import type {
   CircuitComponent,
   CircuitNode,
@@ -112,6 +118,31 @@ function toElements(component: CircuitComponent, pins: Pin[], nodeOf: PinNode): 
         turnsRatio: (component.props as { turnsRatio: number }).turnsRatio,
       } as NetlistElement,
     ];
+  }
+  if (SWITCH_VARIANT_TYPES.has(component.type)) {
+    return [two("", pins[0], pins[1], { kind: "switch", closed: (component.props as { closed: boolean }).closed })];
+  }
+  if (SPDT_VARIANT_TYPES.has(component.type)) {
+    const toNo = (component.props as { position: string }).position === "NO";
+    return [
+      two("no", byId("com"), byId("no"), { kind: "switch", closed: toNo }),
+      two("nc", byId("com"), byId("nc"), { kind: "switch", closed: !toNo }),
+    ];
+  }
+  if (DPDT_VARIANT_TYPES.has(component.type)) {
+    const toNo = (component.props as { position: string }).position === "NO";
+    return [
+      two("no1", byId("com1"), byId("no1"), { kind: "switch", closed: toNo }),
+      two("nc1", byId("com1"), byId("nc1"), { kind: "switch", closed: !toNo }),
+      two("no2", byId("com2"), byId("no2"), { kind: "switch", closed: toNo }),
+      two("nc2", byId("com2"), byId("nc2"), { kind: "switch", closed: !toNo }),
+    ];
+  }
+  if (ROTARY_VARIANT_TYPES.has(component.type)) {
+    const pos = (component.props as { position: string }).position;
+    return pins
+      .filter((pin) => pin.pinId !== "com")
+      .map((pin) => two(`throw-${pin.pinId}`, byId("com"), pin, { kind: "switch", closed: pos === pin.pinId }));
   }
 
   switch (component.type) {

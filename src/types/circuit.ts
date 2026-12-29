@@ -31,6 +31,7 @@ export interface VariableInductorProps { inductance: number }
 export interface TransformerProps { turnsRatio: number }
 export interface RlLoadProps { resistance: number; inductance: number }
 export interface SwitchProps { closed: boolean }
+export interface RotaryProps { position: string }
 export interface SpdtProps { position: "NO" | "NC" }
 export interface LampProps { resistance: number }
 export interface FuseProps { rating: number; resistance: number }
@@ -158,6 +159,52 @@ export interface ComponentPropsMap {
   transformerThreePhase: TransformerProps;
   transformerTripleCircle: TransformerProps;
   transformerTapBox: TransformerProps;
+  switchPushButton: SwitchProps;
+  switchPushButtonAlt: SwitchProps;
+  switchKnife: SwitchProps;
+  switchBladeContact: SwitchProps;
+  switchBreaker: SwitchProps;
+  switchBreakerBox: SwitchProps;
+  switchBreakerBox2: SwitchProps;
+  switchWedge: SwitchProps;
+  switchDome: SwitchProps;
+  switchHook: SwitchProps;
+  switchTriangle: SwitchProps;
+  switchOval: SwitchProps;
+  switchClosed: SwitchProps;
+  switchMarker: SwitchProps;
+  switchCrossMark: SwitchProps;
+  switchEnclosed: SwitchProps;
+  switchDiagonal: SwitchProps;
+  switchPushBar: SwitchProps;
+  switchPushHandle: SwitchProps;
+  switchPlain: SwitchProps;
+  switchStep: SwitchProps;
+  switchArrowTip: SwitchProps;
+  switchSag: SwitchProps;
+  switchDroop: SwitchProps;
+  switchTriangleContact: SwitchProps;
+  switchBladeFilled: SwitchProps;
+  switchBladeOutline: SwitchProps;
+  switchYActuator: SwitchProps;
+  switchPushY: SwitchProps;
+  switchKnifeStand: SwitchProps;
+  switchStepStand: SwitchProps;
+  switchTContact: SwitchProps;
+  switchStepUp: SwitchProps;
+  switchReed: SwitchProps;
+  switchChangeover: SpdtProps;
+  switchChangeoverAlt: SpdtProps;
+  switchTwoThrow: SpdtProps;
+  switchPushChangeover: SpdtProps;
+  switchDpdt: SpdtProps;
+  switchDpdtAlt: SpdtProps;
+  switchPushDpdt: SpdtProps;
+  rotarySwitch4: RotaryProps;
+  rotarySwitchDots: RotaryProps;
+  rotarySwitchY: RotaryProps;
+  rotarySwitchCircle: RotaryProps;
+  rotarySwitchCross: RotaryProps;
 }
 
 export type ComponentType = keyof ComponentPropsMap;
