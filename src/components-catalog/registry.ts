@@ -964,46 +964,174 @@ export interface ComponentCategoryGroup {
 /** Urutan kategori dan isi palet komponen. */
 export const COMPONENT_CATEGORIES: readonly ComponentCategoryGroup[] = [
   {
-    name: "Sumber & Daya",
-    types: ["voltageSource", "acVoltageSource", "battery", "dcCurrentSource", "acCurrentSource", "solarCell", "ground", "voltageSourcePlusMinus", "voltageSourceCirclePm", "voltageSourceDiamond", "voltageSourceDiamondPm", "voltageSourceBlock", "voltageSourceV", "currentSourceCircleArrow", "currentSourceCircleDown", "currentSourceDiamond", "acSourceCircle", "acSourceSquareCircle", "acSourceTriangleCircle", "acSourceStepCircle", "acSourceStepDownCircle", "acSourcePulseCircle", "acSourcePulseDownCircle", "acSourceBlock", "acSourceInline", "functionGenerator", "batteryCell", "batteryStack", "batteryAdjustable", "batteryV", "batteryBlock", "antennaY", "antennaDipole", "antennaLoop", "antennaDiamondLoop", "antennaMonopole", "antennaTerminal", "groundAnsi", "groundTriangle", "groundChassis", "groundDouble", "groundTriple", "groundQuad", "groundMany"],
-  },
-  {
-    name: "Pasif",
+    name: "Sumber Tegangan & Arus",
     types: [
-      "resistor", "variableResistor", "potentiometer", "capacitor", "variableCapacitor",
-      "inductor", "variableInductor", "crystal", "transformer",
-      "resistorAnsi", "resistorIec", "resistorFusible", "resistorFilled", "resistorHeater", "linkDotted", "busbar", "railPair", "rheostatBox", "resistorTapArrow", "rheostatAnsi", "potentiometerSlide", "variableResistorIec", "variableResistorBox", "variableResistorZigzag", "variableResistorAlt", "variableResistorAlt2", "variableResistorCross", "resistorCenterTap", "resistorCenterPin", "resistorTapDown", "resistorTapChain", "thermistorBeads", "capacitorCurved", "capacitorPolarized", "capacitorTwin", "capacitorPolarizedAlt", "capacitorFilled", "capacitorFeedthrough", "capacitorGanged", "capacitorSeries", "capacitorBipolar", "capacitorBipolarAlt", "variableCapacitorAlt", "variableCapacitorKnob", "variableElectrolytic", "variableCapacitorAlt2", "variableElectrolyticAlt", "inductorSmooth", "inductorLoops", "inductorBar", "inductorFeet", "inductorSide", "inductorCoupled", "inductorOverlapH", "inductorOverlapV", "inductorCore", "inductorCoilsCircle", "inductorSideCoils", "inductorBumpsSmall", "inductorTwinC", "variableInductorAlt", "variableInductorOverlap", "variableInductorCircle", "rlMachine", "transformerCore", "transformerLoops", "transformerArcs", "transformerPlain", "transformerVariable", "transformerTap", "transformerThreePhase", "transformerTripleCircle", "transformerTapBox", "crystalBars", "crystalCircle", "crystalOval", "crystalHolder", "crystalSmall", "crystalTwin",
+      "voltageSource", "acVoltageSource", "dcCurrentSource", "acCurrentSource", "voltageSourcePlusMinus", "voltageSourceCirclePm",
+      "voltageSourceDiamond", "voltageSourceDiamondPm", "voltageSourceBlock", "voltageSourceV", "currentSourceCircleArrow", "currentSourceCircleDown",
+      "currentSourceDiamond", "acSourceCircle", "acSourceSquareCircle", "acSourceTriangleCircle", "acSourceStepCircle", "acSourceStepDownCircle",
+      "acSourcePulseCircle", "acSourcePulseDownCircle", "acSourceBlock", "acSourceInline", "functionGenerator"
     ],
   },
   {
-    name: "Aktif & Semikonduktor",
+    name: "Baterai & Sel Surya",
     types: [
-      "diode", "zenerDiode", "led", "photodiode", "bjtNpn", "bjtPnp",
-      "mosfetN", "mosfetP", "opamp", "optocoupler", "triode", "diodeFilled", "diodePlain", "diodeSerif", "diodeDoubleBar", "diodeTunnel", "ledArrowSingle", "ledArrowDouble", "ledArrowDoubleAlt", "ledArrowsOut", "ledCircle", "ledHalfCircle", "bidirectionalDiode", "bidirectionalDiodeAlt", "vacuumDiode", "zenerHookLeft", "zenerHookRight", "zenerHookAlt", "bidirectionalZener", "transistorNpnCircle", "transistorNpnPlain", "transistorPnpCircle", "transistorPnpPlain", "mosfetNBarrier", "mosfetPBarrier", "mosfetCircleN1", "mosfetCircleN2", "mosfetCircleN3", "mosfetCircleN4", "mosfetCircleN5", "mosfetCircleN6", "mosfetCircleN7", "mosfetCircleN8", "mosfetCircleN9", "mosfetCircleP1", "mosfetNChannel", "mosfetNChannelAlt", "mosfetPChannel", "mosfetPChannelAlt", "photodiodeAlt", "vacuumPhototube", "phototransistor", "vacuumDualTriode", "vacuumTetrode", "vacuumPentode", "vacuumPentodeAlt", "opampAnsi", "opampComparator", "opampWide", "opampTrapezoid", "opampTrapezoidOut", "opampTrapezoidDots", "bufferBlock", "ledDome", "photodiodeCircleArrows", "voltageRegulator", "voltageRegulatorAdjustable", "voltageRegulatorNegative",
+      "battery", "solarCell", "batteryCell", "batteryStack", "batteryAdjustable", "batteryV",
+      "batteryBlock"
     ],
   },
   {
-    name: "Saklar & Relai",
-    types: ["switch", "spdtSwitch", "relay", "fuse", "switchPushButton", "switchPushButtonAlt", "switchKnife", "switchBladeContact", "switchBreaker", "switchBreakerBox", "switchBreakerBox2", "switchWedge", "switchDome", "switchHook", "switchTriangle", "switchOval", "switchClosed", "switchMarker", "switchCrossMark", "switchEnclosed", "switchDiagonal", "switchPushBar", "switchPushHandle", "switchPlain", "switchStep", "switchArrowTip", "switchSag", "switchDroop", "switchTriangleContact", "switchBladeFilled", "switchBladeOutline", "switchYActuator", "switchPushY", "switchKnifeStand", "switchStepStand", "switchTContact", "switchStepUp", "switchReed", "switchChangeover", "switchChangeoverAlt", "switchTwoThrow", "switchPushChangeover", "switchDpdt", "switchDpdtAlt", "switchPushDpdt", "rotarySwitch4", "rotarySwitchDots", "rotarySwitchY", "rotarySwitchCircle", "rotarySwitchCross", "fuseCaps", "fuseLong"],
+    name: "Ground",
+    types: [
+      "ground", "groundAnsi", "groundTriangle", "groundChassis", "groundDouble", "groundTriple",
+      "groundQuad", "groundMany"
+    ],
   },
   {
-    name: "Sensor & Pengukur",
-    types: ["ldr", "ldrCircle", "ldrBoxPosts", "ldrZigzagCircle", "thermistor", "ammeter", "voltmeter", "ammeterArrow", "ammeterNeedle", "voltmeterHalf", "voltmeterStep", "thermistorCircle", "thermistorArrowCircle", "ldrBoxLight"],
+    name: "Antena",
+    types: [
+      "antennaY", "antennaDipole", "antennaLoop", "antennaDiamondLoop", "antennaMonopole", "antennaTerminal"
+    ],
   },
   {
-    name: "Beban & Output",
-    types: ["lamp", "buzzer", "speaker", "dcMotor", "sevenSegment", "sevenSegmentDp", "sevenSegmentAlt", "sevenSegmentAlt2", "lampStar", "lampX", "lampXAlt", "lampArc", "lampBlank", "lampInline", "speakerHorn", "headphones", "speakerD", "speakerDAlt", "speakerDAlt2", "loadVariableBox", "impedanceLoad"],
+    name: "Resistor & Potensiometer",
+    types: [
+      "resistor", "variableResistor", "potentiometer", "resistorAnsi", "resistorIec", "resistorFusible",
+      "resistorFilled", "resistorHeater", "linkDotted", "busbar", "railPair", "rheostatBox",
+      "resistorTapArrow", "rheostatAnsi", "potentiometerSlide", "variableResistorIec", "variableResistorBox", "variableResistorZigzag",
+      "variableResistorAlt", "variableResistorAlt2", "variableResistorCross", "resistorCenterTap", "resistorCenterPin", "resistorTapDown",
+      "resistorTapChain"
+    ],
+  },
+  {
+    name: "Kapasitor",
+    types: [
+      "capacitor", "variableCapacitor", "capacitorCurved", "capacitorPolarized", "capacitorTwin", "capacitorPolarizedAlt",
+      "capacitorFilled", "capacitorFeedthrough", "capacitorGanged", "capacitorSeries", "capacitorBipolar", "capacitorBipolarAlt",
+      "variableCapacitorAlt", "variableCapacitorKnob", "variableElectrolytic", "variableCapacitorAlt2", "variableElectrolyticAlt"
+    ],
+  },
+  {
+    name: "Induktor",
+    types: [
+      "inductor", "variableInductor", "inductorSmooth", "inductorLoops", "inductorBar", "inductorFeet",
+      "inductorSide", "inductorCoupled", "inductorOverlapH", "inductorOverlapV", "inductorCore", "inductorCoilsCircle",
+      "inductorSideCoils", "inductorBumpsSmall", "inductorTwinC", "variableInductorAlt", "variableInductorOverlap", "variableInductorCircle"
+    ],
+  },
+  {
+    name: "Transformator",
+    types: [
+      "transformer", "transformerCore", "transformerLoops", "transformerArcs", "transformerPlain", "transformerVariable",
+      "transformerTap", "transformerThreePhase", "transformerTripleCircle", "transformerTapBox"
+    ],
+  },
+  {
+    name: "Kristal",
+    types: [
+      "crystal", "crystalBars", "crystalCircle", "crystalOval", "crystalHolder", "crystalSmall",
+      "crystalTwin"
+    ],
+  },
+  {
+    name: "Dioda & LED",
+    types: [
+      "diode", "zenerDiode", "led", "photodiode", "diodeFilled", "diodePlain",
+      "diodeSerif", "diodeDoubleBar", "diodeTunnel", "ledArrowSingle", "ledArrowDouble", "ledArrowDoubleAlt",
+      "ledArrowsOut", "ledCircle", "ledHalfCircle", "bidirectionalDiode", "bidirectionalDiodeAlt", "zenerHookLeft",
+      "zenerHookRight", "zenerHookAlt", "bidirectionalZener", "photodiodeAlt", "ledDome", "photodiodeCircleArrows"
+    ],
+  },
+  {
+    name: "Transistor & MOSFET",
+    types: [
+      "bjtNpn", "bjtPnp", "mosfetN", "mosfetP", "transistorNpnCircle", "transistorNpnPlain",
+      "transistorPnpCircle", "transistorPnpPlain", "mosfetNBarrier", "mosfetPBarrier", "mosfetCircleN1", "mosfetCircleN2",
+      "mosfetCircleN3", "mosfetCircleN4", "mosfetCircleN5", "mosfetCircleN6", "mosfetCircleN7", "mosfetCircleN8",
+      "mosfetCircleN9", "mosfetCircleP1", "mosfetNChannel", "mosfetNChannelAlt", "mosfetPChannel", "mosfetPChannelAlt",
+      "phototransistor"
+    ],
+  },
+  {
+    name: "IC & Penguat",
+    types: [
+      "opamp", "optocoupler", "opampAnsi", "opampComparator", "opampWide", "opampTrapezoid",
+      "opampTrapezoidOut", "opampTrapezoidDots", "bufferBlock", "voltageRegulator", "voltageRegulatorAdjustable", "voltageRegulatorNegative"
+    ],
+  },
+  {
+    name: "Tabung Vakum",
+    types: [
+      "triode", "vacuumDiode", "vacuumPhototube", "vacuumDualTriode", "vacuumTetrode", "vacuumPentode",
+      "vacuumPentodeAlt"
+    ],
+  },
+  {
+    name: "Saklar",
+    types: [
+      "switch", "spdtSwitch", "switchPushButton", "switchPushButtonAlt", "switchKnife", "switchBladeContact",
+      "switchBreaker", "switchBreakerBox", "switchBreakerBox2", "switchWedge", "switchDome", "switchHook",
+      "switchTriangle", "switchOval", "switchClosed", "switchMarker", "switchCrossMark", "switchEnclosed",
+      "switchDiagonal", "switchPushBar", "switchPushHandle", "switchPlain", "switchStep", "switchArrowTip",
+      "switchSag", "switchDroop", "switchTriangleContact", "switchBladeFilled", "switchBladeOutline", "switchYActuator",
+      "switchPushY", "switchKnifeStand", "switchStepStand", "switchTContact", "switchStepUp", "switchReed",
+      "switchChangeover", "switchChangeoverAlt", "switchTwoThrow", "switchPushChangeover", "switchDpdt", "switchDpdtAlt",
+      "switchPushDpdt", "rotarySwitch4", "rotarySwitchDots", "rotarySwitchY", "rotarySwitchCircle", "rotarySwitchCross"
+    ],
+  },
+  {
+    name: "Relai & Sekering",
+    types: [
+      "relay", "fuse", "fuseCaps", "fuseLong"
+    ],
+  },
+  {
+    name: "Sensor",
+    types: [
+      "thermistorBeads", "ldr", "ldrCircle", "ldrBoxPosts", "ldrZigzagCircle", "thermistor",
+      "thermistorCircle", "thermistorArrowCircle", "ldrBoxLight"
+    ],
+  },
+  {
+    name: "Meter & Pengukur",
+    types: [
+      "ammeter", "voltmeter", "ammeterArrow", "ammeterNeedle", "voltmeterHalf", "voltmeterStep"
+    ],
+  },
+  {
+    name: "Lampu, Display & Beban",
+    types: [
+      "rlMachine", "lamp", "sevenSegment", "sevenSegmentDp", "sevenSegmentAlt", "sevenSegmentAlt2",
+      "lampStar", "lampX", "lampXAlt", "lampArc", "lampBlank", "lampInline",
+      "loadVariableBox", "impedanceLoad"
+    ],
+  },
+  {
+    name: "Audio & Motor",
+    types: [
+      "buzzer", "speaker", "dcMotor", "speakerHorn", "headphones", "speakerD",
+      "speakerDAlt", "speakerDAlt2"
+    ],
   },
   {
     name: "Logika Digital",
     types: [
       "andGate", "orGate", "nandGate", "norGate", "xorGate", "xnorGate",
-      "notGate", "bufferGate", "dFlipFlop", "jkFlipFlop", "srFlipFlop", "tFlipFlop",
+      "notGate", "bufferGate", "dFlipFlop", "jkFlipFlop", "srFlipFlop", "tFlipFlop"
     ],
   },
   {
-    name: "Terminal & Konektor",
-    types: ["connectorBowtie", "connectorDots", "connectorBlock", "connectorFork", "connectorBlade", "connectorRing", "connectorPlugOval", "terminalTUp", "terminalTDown", "connectorJumper", "connectorJumperOpen", "socketUsb", "socketDsub", "socketBottom", "socketStrip", "socketOutlet2", "socketArc", "socketOutlet3", "socketOutlet4", "socketOutlet5", "socketOutlet6", "socketOutlet7", "terminalBlock4"],
+    name: "Terminal",
+    types: [
+      "connectorFork", "connectorBlade", "terminalTUp", "terminalTDown", "terminalBlock4"
+    ],
+  },
+  {
+    name: "Konektor & Soket",
+    types: [
+      "connectorBowtie", "connectorDots", "connectorBlock", "connectorRing", "connectorPlugOval", "connectorJumper",
+      "connectorJumperOpen", "socketUsb", "socketDsub", "socketBottom", "socketStrip", "socketOutlet2",
+      "socketArc", "socketOutlet3", "socketOutlet4", "socketOutlet5", "socketOutlet6", "socketOutlet7"
+    ],
   },
 ];
 

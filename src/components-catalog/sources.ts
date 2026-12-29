@@ -22,7 +22,7 @@ const WAVEFORM_OPTIONS = [
 export const acVoltageSource: ComponentDefinition<"acVoltageSource"> = {
   type: "acVoltageSource",
   name: "Sumber AC",
-  category: "Sumber & Daya",
+  category: "Sumber Tegangan & Arus",
   prefix: "V",
   description: "Sumber tegangan AC sinus/kotak/segitiga terhadap waktu",
   pins: TWO_PIN_HORIZONTAL("+", "-"),
@@ -46,7 +46,7 @@ export const battery: ComponentDefinition<"battery"> = {
   type: "battery",
   name: "Baterai",
   prefix: "BT",
-  category: "Sumber & Daya",
+  category: "Baterai & Sel Surya",
   description: "Sumber DC dengan resistansi internal (tegangan turun saat berbeban)",
   pins: TWO_PIN_HORIZONTAL("+", "-"),
   defaultProps: { voltage: 9, internalResistance: 1 },
@@ -75,7 +75,7 @@ function currentArrow(ctx: CanvasRenderingContext2D, color: string): void {
 export const dcCurrentSource: ComponentDefinition<"dcCurrentSource"> = {
   type: "dcCurrentSource",
   name: "Sumber Arus DC",
-  category: "Sumber & Daya",
+  category: "Sumber Tegangan & Arus",
   prefix: "I",
   description: "Memaksa arus DC tetap mengalir dari A ke B",
   pins: TWO_PIN_HORIZONTAL("A", "B"),
@@ -93,7 +93,7 @@ export const dcCurrentSource: ComponentDefinition<"dcCurrentSource"> = {
 export const acCurrentSource: ComponentDefinition<"acCurrentSource"> = {
   type: "acCurrentSource",
   name: "Sumber Arus AC",
-  category: "Sumber & Daya",
+  category: "Sumber Tegangan & Arus",
   prefix: "I",
   description: "Memaksa arus bolak-balik (sinus/kotak/segitiga) mengalir dari A ke B",
   pins: TWO_PIN_HORIZONTAL("A", "B"),
@@ -116,7 +116,7 @@ export const acCurrentSource: ComponentDefinition<"acCurrentSource"> = {
 export const solarCell: ComponentDefinition<"solarCell"> = {
   type: "solarCell",
   name: "Sel Surya",
-  category: "Sumber & Daya",
+  category: "Baterai & Sel Surya",
   prefix: "PV",
   description: "Mengubah cahaya menjadi listrik; tegangan naik mengikuti tingkat cahaya",
   pins: TWO_PIN_HORIZONTAL("+", "-"),

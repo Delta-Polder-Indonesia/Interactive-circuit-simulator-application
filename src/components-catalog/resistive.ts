@@ -26,7 +26,7 @@ function diagonalArrow(ctx: CanvasRenderingContext2D, color: string): void {
 export const variableResistor: ComponentDefinition<"variableResistor"> = {
   type: "variableResistor",
   name: "Resistor Variabel",
-  category: "Pasif",
+  category: "Resistor & Potensiometer",
   prefix: "RV",
   description: "Resistor yang nilainya dapat diatur (rheostat dua terminal)",
   pins: TWO_PIN_HORIZONTAL("A", "B"),
@@ -44,7 +44,7 @@ export const variableResistor: ComponentDefinition<"variableResistor"> = {
 export const potentiometer: ComponentDefinition<"potentiometer"> = {
   type: "potentiometer",
   name: "Potensiometer",
-  category: "Pasif",
+  category: "Resistor & Potensiometer",
   prefix: "POT",
   description: "Resistor variabel 3 terminal; wiper membagi resistansi total (A-W-B)",
   pins: [
@@ -78,7 +78,7 @@ export const potentiometer: ComponentDefinition<"potentiometer"> = {
 export const ldr: ComponentDefinition<"ldr"> = {
   type: "ldr",
   name: "LDR (Fotoresistor)",
-  category: "Sensor & Pengukur",
+  category: "Sensor",
   prefix: "LDR",
   description: "Resistansi turun saat cahaya naik (dari nilai gelap ke nilai terang)",
   pins: TWO_PIN_HORIZONTAL("A", "B"),
@@ -110,7 +110,7 @@ export const ldr: ComponentDefinition<"ldr"> = {
 export const thermistor: ComponentDefinition<"thermistor"> = {
   type: "thermistor",
   name: "Termistor NTC",
-  category: "Sensor & Pengukur",
+  category: "Sensor",
   prefix: "TH",
   description: "Resistansi turun saat suhu naik: R = R25 · exp(β·(1/T − 1/298,15))",
   pins: TWO_PIN_HORIZONTAL("A", "B"),
@@ -132,7 +132,7 @@ export const thermistor: ComponentDefinition<"thermistor"> = {
 export const fuse: ComponentDefinition<"fuse"> = {
   type: "fuse",
   name: "Sekering",
-  category: "Saklar & Relai",
+  category: "Relai & Sekering",
   prefix: "F",
   description: "Putus otomatis bila arus melebihi rating; tekan Reset untuk mengganti",
   pins: TWO_PIN_HORIZONTAL("A", "B"),
@@ -164,7 +164,7 @@ export const fuse: ComponentDefinition<"fuse"> = {
 export const ammeter: ComponentDefinition<"ammeter"> = {
   type: "ammeter",
   name: "Amperemeter",
-  category: "Sensor & Pengukur",
+  category: "Meter & Pengukur",
   prefix: "A",
   description: "Mengukur arus yang melewatinya (dipasang seri, resistansi sangat kecil)",
   pins: TWO_PIN_HORIZONTAL("A", "B"),
@@ -182,7 +182,7 @@ export const ammeter: ComponentDefinition<"ammeter"> = {
 export const voltmeter: ComponentDefinition<"voltmeter"> = {
   type: "voltmeter",
   name: "Voltmeter",
-  category: "Sensor & Pengukur",
+  category: "Meter & Pengukur",
   prefix: "VM",
   description: "Mengukur tegangan antar kedua terminal (dipasang paralel, resistansi besar)",
   pins: TWO_PIN_HORIZONTAL("+", "-"),
@@ -202,7 +202,7 @@ export const voltmeter: ComponentDefinition<"voltmeter"> = {
 export const lamp: ComponentDefinition<"lamp"> = {
   type: "lamp",
   name: "Lampu Pijar",
-  category: "Beban & Output",
+  category: "Lampu, Display & Beban",
   prefix: "LMP",
   description: "Beban resistif yang bercahaya makin terang mengikuti daya yang diserap",
   pins: TWO_PIN_HORIZONTAL("A", "B"),

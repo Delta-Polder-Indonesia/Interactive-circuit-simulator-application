@@ -18,7 +18,7 @@ function diodeBody(ctx: CanvasRenderingContext2D, style: import("../types").Symb
 export const zenerDiode: ComponentDefinition<"zenerDiode"> = {
   type: "zenerDiode",
   name: "Dioda Zener",
-  category: "Aktif & Semikonduktor",
+  category: "Dioda & LED",
   prefix: "D",
   description: "Menghantar maju seperti dioda, dan menahan tegangan di breakdown saat dibias balik",
   pins: TWO_PIN_HORIZONTAL("Anoda", "Katoda", "a", "k"),
@@ -42,7 +42,7 @@ export const zenerDiode: ComponentDefinition<"zenerDiode"> = {
 export const photodiode: ComponentDefinition<"photodiode"> = {
   type: "photodiode",
   name: "Fotodioda",
-  category: "Aktif & Semikonduktor",
+  category: "Dioda & LED",
   prefix: "PD",
   description: "Menghasilkan arus (katoda → anoda) sebanding tingkat cahaya yang diterima",
   pins: TWO_PIN_HORIZONTAL("Anoda", "Katoda", "a", "k"),
@@ -94,7 +94,7 @@ function bjtDraw(pnp: boolean): ComponentDefinition<"bjtNpn">["draw"] {
 export const bjtNpn: ComponentDefinition<"bjtNpn"> = {
   type: "bjtNpn",
   name: "Transistor NPN",
-  category: "Aktif & Semikonduktor",
+  category: "Transistor & MOSFET",
   prefix: "Q",
   description: "Model ideal saklar: kolektor-emitor menghantar bila V(B-E) > ambang",
   pins: [
@@ -115,7 +115,7 @@ export const bjtNpn: ComponentDefinition<"bjtNpn"> = {
 export const bjtPnp: ComponentDefinition<"bjtPnp"> = {
   type: "bjtPnp",
   name: "Transistor PNP",
-  category: "Aktif & Semikonduktor",
+  category: "Transistor & MOSFET",
   prefix: "Q",
   description: "Model ideal saklar: kolektor-emitor menghantar bila V(E-B) > ambang",
   pins: [
@@ -165,7 +165,7 @@ function mosfetDraw(pChannel: boolean): ComponentDefinition<"mosfetN">["draw"] {
 export const mosfetN: ComponentDefinition<"mosfetN"> = {
   type: "mosfetN",
   name: "MOSFET-N",
-  category: "Aktif & Semikonduktor",
+  category: "Transistor & MOSFET",
   prefix: "Q",
   description: "Model ideal saklar: drain-source menghantar bila V(G-S) > tegangan ambang",
   pins: [
@@ -186,7 +186,7 @@ export const mosfetN: ComponentDefinition<"mosfetN"> = {
 export const mosfetP: ComponentDefinition<"mosfetP"> = {
   type: "mosfetP",
   name: "MOSFET-P",
-  category: "Aktif & Semikonduktor",
+  category: "Transistor & MOSFET",
   prefix: "Q",
   description: "Model ideal saklar: drain-source menghantar bila V(S-G) > tegangan ambang",
   pins: [
@@ -207,7 +207,7 @@ export const mosfetP: ComponentDefinition<"mosfetP"> = {
 export const opamp: ComponentDefinition<"opamp"> = {
   type: "opamp",
   name: "Op-Amp",
-  category: "Aktif & Semikonduktor",
+  category: "IC & Penguat",
   prefix: "OP",
   description: "Penguat ideal: Vout = A×(V+ − V−) dibatasi ±Vsaturasi. REF hubungkan ke Ground",
   pins: [
@@ -248,7 +248,7 @@ export const opamp: ComponentDefinition<"opamp"> = {
 export const optocoupler: ComponentDefinition<"optocoupler"> = {
   type: "optocoupler",
   name: "Optocoupler",
-  category: "Aktif & Semikonduktor",
+  category: "IC & Penguat",
   prefix: "OC",
   description:
     "LED (kiri) mengendalikan transistor NPN (kanan) lewat cahaya tanpa sambungan listrik; sisi C-E aktif bila LED menyala. Pembacaan komponen = sisi LED",
@@ -321,7 +321,7 @@ export const optocoupler: ComponentDefinition<"optocoupler"> = {
 export const triode: ComponentDefinition<"triode"> = {
   type: "triode",
   name: "Trioda (Tabung Vakum)",
-  category: "Aktif & Semikonduktor",
+  category: "Tabung Vakum",
   prefix: "V",
   description:
     "Tabung vakum 3 elektroda: pelat-katoda menghantar bila V(grid−katoda) mencapai ambang (model saklar sederhana)",

@@ -543,14 +543,28 @@ export interface SymbolStyle {
 }
 
 export type ComponentCategory =
-  | "Sumber & Daya"
-  | "Pasif"
-  | "Aktif & Semikonduktor"
-  | "Saklar & Relai"
-  | "Sensor & Pengukur"
-  | "Beban & Output"
-  | "Terminal & Konektor"
-  | "Logika Digital";
+  | "Sumber Tegangan & Arus"
+  | "Baterai & Sel Surya"
+  | "Ground"
+  | "Antena"
+  | "Resistor & Potensiometer"
+  | "Kapasitor"
+  | "Induktor"
+  | "Transformator"
+  | "Kristal"
+  | "Dioda & LED"
+  | "Transistor & MOSFET"
+  | "IC & Penguat"
+  | "Tabung Vakum"
+  | "Saklar"
+  | "Relai & Sekering"
+  | "Sensor"
+  | "Meter & Pengukur"
+  | "Lampu, Display & Beban"
+  | "Audio & Motor"
+  | "Logika Digital"
+  | "Terminal"
+  | "Konektor & Soket";
 
 export interface ComponentDefinition<K extends ComponentType> {
   type: K;

@@ -113,7 +113,7 @@ function diodeVariant<K extends ComponentType>(
 ): ComponentDefinition<K> {
   const isZener = kind === "zener" || kind === "bizener";
   return {
-    type, name, category: "Aktif & Semikonduktor", prefix, description,
+    type, name, category: "Dioda & LED", prefix, description,
     pins: TWO_PIN_HORIZONTAL("Anoda", "Katoda"),
     defaultProps: isZener
       ? { forwardVoltage: 0.7, onResistance: 1, breakdownVoltage: 5.1 }
@@ -248,7 +248,7 @@ function bjtVariant<K extends ComponentType>(
   type: K, name: string, description: string, pnp: boolean, circled: boolean,
 ): ComponentDefinition<K> {
   return {
-    type, name, category: "Aktif & Semikonduktor", prefix: "Q", description,
+    type, name, category: "Transistor & MOSFET", prefix: "Q", description,
     pins: [
       { id: "b", name: "Basis", offset: { x: -2, y: 0 } },
       { id: "c", name: "Kolektor", offset: { x: 2, y: -1 } },
@@ -344,7 +344,7 @@ function mosfetVariant<K extends ComponentType>(
   draw: (ctx: CanvasRenderingContext2D, style: SymbolStyle) => void,
 ): ComponentDefinition<K> {
   return {
-    type, name, category: "Aktif & Semikonduktor", prefix: "Q", description,
+    type, name, category: "Transistor & MOSFET", prefix: "Q", description,
     pins: [
       { id: "g", name: "Gate", offset: { x: -2, y: 0 } },
       { id: "d", name: "Drain", offset: { x: 2, y: -1 } },
@@ -379,7 +379,7 @@ export const mosfetPChannelAlt = mosfetVariant("mosfetPChannelAlt", "MOSFET-P (k
 
 function photodiodeVariant<K extends ComponentType>(type: K, name: string, description: string, draw: DrawFn): ComponentDefinition<K> {
   return {
-    type, name, category: "Aktif & Semikonduktor", prefix: "PD", description,
+    type, name, category: "Dioda & LED", prefix: "PD", description,
     pins: TWO_PIN_HORIZONTAL("Anoda", "Katoda"),
     defaultProps: { forwardVoltage: 0.7, onResistance: 10, shortCircuitCurrent: 0.001, lightLevel: 100 },
     defaultRotation: 0,
@@ -402,7 +402,7 @@ export const photodiodeAlt = photodiodeVariant("photodiodeAlt", "Fotodioda (simb
 export const phototransistor: ComponentDefinition<"phototransistor"> = {
   type: "phototransistor",
   name: "Fototransistor",
-  category: "Aktif & Semikonduktor",
+  category: "Transistor & MOSFET",
   prefix: "Q",
   description: "Transistor NPN yang dikendalikan cahaya (basis dari cahaya). C-E makin menghantar pada cahaya penuh",
   pins: [
@@ -435,7 +435,7 @@ export const phototransistor: ComponentDefinition<"phototransistor"> = {
 
 function ldrVariant<K extends ComponentType>(type: K, name: string, description: string, draw: DrawFn): ComponentDefinition<K> {
   return {
-    type, name, category: "Sensor & Pengukur", prefix: "LDR", description,
+    type, name, category: "Sensor", prefix: "LDR", description,
     pins: TWO_PIN_HORIZONTAL("A", "B"),
     defaultProps: { darkResistance: 1e6, illuminatedResistance: 100, lightLevel: 50 },
     defaultRotation: 0,
@@ -509,7 +509,7 @@ function dashedLine(ctx: CanvasRenderingContext2D, style: SymbolStyle, y: number
 export const vacuumDiode: ComponentDefinition<"vacuumDiode"> = {
   type: "vacuumDiode",
   name: "Tabung Dioda",
-  category: "Aktif & Semikonduktor",
+  category: "Tabung Vakum",
   prefix: "V",
   description: "Tabung vakum dioda: menghantar dari pelat ke katoda bila pelat positif (model dioda)",
   pins: [
@@ -532,7 +532,7 @@ export const vacuumDiode: ComponentDefinition<"vacuumDiode"> = {
 export const vacuumDualTriode: ComponentDefinition<"vacuumDualTriode"> = {
   type: "vacuumDualTriode",
   name: "Tabung Trioda Ganda",
-  category: "Aktif & Semikonduktor",
+  category: "Tabung Vakum",
   prefix: "V",
   description: "Dua trioda dalam satu tabung berbagi katoda; tiap grid mengendalikan pelatnya",
   pins: [
@@ -589,7 +589,7 @@ function multigridVariant<K extends ComponentType>(
     { id: "cathode", name: "Katoda", offset: { x: 0, y: 2 } },
   ];
   return {
-    type, name, category: "Aktif & Semikonduktor", prefix: "V", description,
+    type, name, category: "Tabung Vakum", prefix: "V", description,
     pins,
     defaultProps: { thresholdVoltage: 2, onResistance: 1000 },
     defaultRotation: 0,
@@ -608,7 +608,7 @@ export const vacuumPentodeAlt = multigridVariant("vacuumPentodeAlt", "Tabung Pen
 export const vacuumPhototube: ComponentDefinition<"vacuumPhototube"> = {
   type: "vacuumPhototube",
   name: "Tabung Foto",
-  category: "Aktif & Semikonduktor",
+  category: "Tabung Vakum",
   prefix: "V",
   description: "Tabung foto vakum: arus pelat timbul sebanding cahaya yang mengenai katoda",
   pins: [
@@ -736,7 +736,7 @@ function sevsegVariant<K extends ComponentType>(
   type: K, name: string, description: string, withDp: boolean, polygon: boolean, slant: number,
 ): ComponentDefinition<K> {
   return {
-    type, name, category: "Beban & Output", prefix: "DS", description,
+    type, name, category: "Lampu, Display & Beban", prefix: "DS", description,
     pins: sevsegPins(withDp),
     defaultProps: { segmentResistance: 1000 },
     defaultRotation: 0,

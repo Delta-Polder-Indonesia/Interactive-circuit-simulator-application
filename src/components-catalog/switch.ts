@@ -4,7 +4,7 @@ import { TWO_PIN_HORIZONTAL, leads, line } from "./symbolUtils";
 export const switchComponent: ComponentDefinition<"switch"> = {
   type: "switch",
   name: "Saklar",
-  category: "Saklar & Relai",
+  category: "Saklar",
   prefix: "S",
   description: "Membuka atau menutup jalur (klik ganda untuk mengubah)",
   pins: TWO_PIN_HORIZONTAL("A", "B"),

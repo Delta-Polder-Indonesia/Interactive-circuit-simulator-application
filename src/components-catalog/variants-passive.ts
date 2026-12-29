@@ -102,7 +102,7 @@ function resistorVariant<K extends ComponentType>(
   type: K, name: string, prefix: string, description: string, defaultResistance: number, draw: DrawFn,
 ): ComponentDefinition<K> {
   return {
-    type, name, category: "Pasif", prefix, description,
+    type, name, category: "Resistor & Potensiometer", prefix, description,
     pins: TWO_PIN_HORIZONTAL("A", "B"),
     defaultProps: { resistance: defaultResistance },
     defaultRotation: 0,
@@ -122,7 +122,7 @@ function potentiometerVariant<K extends ComponentType>(
   type: K, name: string, prefix: string, description: string, draw: DrawFn,
 ): ComponentDefinition<K> {
   return {
-    type, name, category: "Pasif", prefix, description,
+    type, name, category: "Resistor & Potensiometer", prefix, description,
     pins: POT3_PINS,
     defaultProps: { totalResistance: 10000, position: 50 },
     defaultRotation: 0,
@@ -136,7 +136,7 @@ function capacitorVariant<K extends ComponentType>(
   type: K, name: string, prefix: string, description: string, draw: DrawFn, variable: boolean,
 ): ComponentDefinition<K> {
   return {
-    type, name, category: "Pasif", prefix, description,
+    type, name, category: "Kapasitor", prefix, description,
     pins: TWO_PIN_HORIZONTAL("+", "−"),
     defaultProps: variable ? { capacitance: 1000e-6 } : { capacitance: 1000e-6, initialVoltage: 0 },
     defaultRotation: 0,
@@ -151,7 +151,7 @@ function inductorVariant<K extends ComponentType>(
   pins: readonly PinDefinition[] = TWO_PIN_HORIZONTAL("A", "B"),
 ): ComponentDefinition<K> {
   return {
-    type, name, category: "Pasif", prefix, description,
+    type, name, category: "Induktor", prefix, description,
     pins,
     defaultProps: { inductance: 10 },
     defaultRotation: 0,
@@ -178,7 +178,7 @@ function transformerVariant<K extends ComponentType>(
   type: K, name: string, prefix: string, description: string, pins: readonly PinDefinition[], draw: DrawFn,
 ): ComponentDefinition<K> {
   return {
-    type, name, category: "Pasif", prefix, description,
+    type, name, category: "Transformator", prefix, description,
     pins,
     defaultProps: { turnsRatio: 1 },
     defaultRotation: 0,
@@ -360,7 +360,7 @@ export const resistorTapDown = potentiometerVariant("resistorTapDown", "Resistor
 export const resistorTapChain: ComponentDefinition<"resistorTapChain"> = {
   type: "resistorTapChain",
   name: "Resistor Bertap (4 terminal)",
-  category: "Pasif",
+  category: "Resistor & Potensiometer",
   prefix: "R",
   description: "Satu resistor dengan dua tap di atasnya: A–T1–T2–B membagi resistansi total menjadi tiga",
   pins: [
@@ -385,7 +385,7 @@ export const resistorTapChain: ComponentDefinition<"resistorTapChain"> = {
 export const thermistorBeads: ComponentDefinition<"thermistorBeads"> = {
   type: "thermistorBeads",
   name: "Termistor (manik)",
-  category: "Pasif",
+  category: "Sensor",
   prefix: "TH",
   description: "Termistor NTC digambar kotak berisi dua manik",
   pins: TWO_PIN_HORIZONTAL("A", "B"),
@@ -593,7 +593,7 @@ export const inductorBar = inductorVariant("inductorBar", "Induktor (batang)", "
   });
 
 export const inductorFeet: ComponentDefinition<"inductorFeet"> = {
-  type: "inductorFeet", name: "Induktor (kaki bawah)", category: "Pasif", prefix: "L",
+  type: "inductorFeet", name: "Induktor (kaki bawah)", category: "Induktor", prefix: "L",
   description: "Induktor dengan kedua kaki ke bawah",
   pins: [
     { id: "a", name: "A", offset: { x: -1, y: 2 } },
@@ -609,7 +609,7 @@ export const inductorFeet: ComponentDefinition<"inductorFeet"> = {
 };
 
 export const inductorSide: ComponentDefinition<"inductorSide"> = {
-  type: "inductorSide", name: "Induktor (samping)", category: "Pasif", prefix: "L",
+  type: "inductorSide", name: "Induktor (samping)", category: "Induktor", prefix: "L",
   description: "Induktor setengah lingkaran dengan kaki bawah",
   pins: [
     { id: "a", name: "A", offset: { x: -2, y: -1 } },
@@ -654,7 +654,7 @@ export const inductorOverlapH = inductorVariant("inductorOverlapH", "Induktor Ko
   });
 
 export const inductorOverlapV: ComponentDefinition<"inductorOverlapV"> = {
-  type: "inductorOverlapV", name: "Induktor Kopling (vertikal)", category: "Pasif", prefix: "L",
+  type: "inductorOverlapV", name: "Induktor Kopling (vertikal)", category: "Induktor", prefix: "L",
   description: "Dua lingkaran kopling vertikal",
   pins: VERT2_PINS,
   defaultProps: { inductance: 10 }, defaultRotation: 0, fields: [...IND_FIELDS],
@@ -706,7 +706,7 @@ export const inductorCoilsCircle = inductorVariant("inductorCoilsCircle", "Trans
   });
 
 export const inductorSideCoils: ComponentDefinition<"inductorSideCoils"> = {
-  type: "inductorSideCoils", name: "Induktor Kopling (samping)", category: "Pasif", prefix: "L",
+  type: "inductorSideCoils", name: "Induktor Kopling (samping)", category: "Induktor", prefix: "L",
   description: "Dua setengah lingkaran di sisi garis vertikal",
   pins: VERT2_PINS,
   defaultProps: { inductance: 10 }, defaultRotation: 0, fields: [...IND_FIELDS],
@@ -749,7 +749,7 @@ export const variableInductorAlt = inductorVariant("variableInductorAlt", "Induk
   });
 
 export const variableInductorOverlap: ComponentDefinition<"variableInductorOverlap"> = {
-  type: "variableInductorOverlap", name: "Induktor Variabel (kopling)", category: "Pasif", prefix: "LV",
+  type: "variableInductorOverlap", name: "Induktor Variabel (kopling)", category: "Induktor", prefix: "LV",
   description: "Kopling dua lingkaran vertikal dengan panah variabel",
   pins: VERT2_PINS,
   defaultProps: { inductance: 10 }, defaultRotation: 0, fields: [...IND_FIELDS],
@@ -768,7 +768,7 @@ export const variableInductorOverlap: ComponentDefinition<"variableInductorOverl
 };
 
 export const variableInductorCircle: ComponentDefinition<"variableInductorCircle"> = {
-  type: "variableInductorCircle", name: "Induktor Variabel (lingkaran)", category: "Pasif", prefix: "LV",
+  type: "variableInductorCircle", name: "Induktor Variabel (lingkaran)", category: "Induktor", prefix: "LV",
   description: "Dua lingkaran bertumpang tindih dengan panah variabel",
   pins: VERT2_PINS,
   defaultProps: { inductance: 10 }, defaultRotation: 0, fields: [...IND_FIELDS],
@@ -788,7 +788,7 @@ export const variableInductorCircle: ComponentDefinition<"variableInductorCircle
 };
 
 export const rlMachine: ComponentDefinition<"rlMachine"> = {
-  type: "rlMachine", name: "Mesin Listrik (simbol)", category: "Pasif", prefix: "M",
+  type: "rlMachine", name: "Mesin Listrik (simbol)", category: "Lampu, Display & Beban", prefix: "M",
   description: "Simbol mesin (motor/generator) lingkaran dengan belitan samping; model beban RL",
   pins: VERT2_PINS,
   defaultProps: { resistance: 10, inductance: 0.01 },
