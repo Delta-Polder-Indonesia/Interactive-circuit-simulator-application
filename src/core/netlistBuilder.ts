@@ -1,5 +1,17 @@
 import { getPins, pinKey } from "../components-catalog";
+import { GROUND_FAMILY } from "../components-catalog/ground";
 import { FLIPFLOP_KIND_BY_TYPE, GATE_KIND_BY_TYPE } from "../components-catalog/logic";
+import {
+  CAPACITOR_VARIANT_TYPES,
+  INDUCTOR_FAMILY_TYPES,
+  POTENTIOMETER_VARIANT_TYPES,
+  RESISTOR_FAMILY_TYPES,
+  RL_VARIANT_TYPES,
+  TAP_CHAIN_TYPES,
+  THERMISTOR_VARIANT_TYPES,
+  TRANSFORMER_VARIANT_TYPES,
+  VARIABLE_CAPACITOR_VARIANT_TYPES,
+} from "../components-catalog/variants-passive";
 import type {
   CircuitComponent,
   CircuitNode,
@@ -34,6 +46,73 @@ function toElements(component: CircuitComponent, pins: Pin[], nodeOf: PinNode): 
   }) as NetlistElement;
 
   const byId = (id: string) => pins.find((p) => p.pinId === id)!;
+
+  // Keluarga varian pasif dari pustaka komponen elektro (model sama dengan tipe
+  // dasarnya; props diambil dengan bentuk yang sesuai keluarga).
+  if (GROUND_FAMILY.has(component.type)) return [];
+  if (RESISTOR_FAMILY_TYPES.has(component.type)) {
+    return [two("", pins[0], pins[1], { kind: "resistor", resistance: (component.props as { resistance: number }).resistance })];
+  }
+  if (POTENTIOMETER_VARIANT_TYPES.has(component.type)) {
+    const { totalResistance, position } = component.props as { totalResistance: number; position: number };
+    const fraction = Math.min(1, Math.max(0, position / 100));
+    return [
+      two("aw", byId("a"), byId("w"), { kind: "resistor", resistance: clampResistance(totalResistance * fraction) }),
+      two("wb", byId("w"), byId("b"), { kind: "resistor", resistance: clampResistance(totalResistance * (1 - fraction)) }),
+    ];
+  }
+  if (TAP_CHAIN_TYPES.has(component.type)) {
+    const seg = clampResistance((component.props as { totalResistance: number }).totalResistance / 3);
+    return [
+      two("at1", byId("a"), byId("t1"), { kind: "resistor", resistance: seg }),
+      two("t1t2", byId("t1"), byId("t2"), { kind: "resistor", resistance: seg }),
+      two("t2b", byId("t2"), byId("b"), { kind: "resistor", resistance: seg }),
+    ];
+  }
+  if (THERMISTOR_VARIANT_TYPES.has(component.type)) {
+    const { resistanceAt25, temperature, beta } = component.props as { resistanceAt25: number; temperature: number; beta: number };
+    const kelvin = temperature + 273.15;
+    const resistance = resistanceAt25 * Math.exp(beta * (1 / kelvin - 1 / 298.15));
+    return [two("", pins[0], pins[1], { kind: "resistor", resistance: clampResistance(resistance) })];
+  }
+  if (CAPACITOR_VARIANT_TYPES.has(component.type)) {
+    const p = component.props as { capacitance: number; initialVoltage: number };
+    return [two("", pins[0], pins[1], { kind: "capacitor", capacitance: p.capacitance, initialVoltage: p.initialVoltage })];
+  }
+  if (VARIABLE_CAPACITOR_VARIANT_TYPES.has(component.type)) {
+    const p = component.props as { capacitance: number };
+    return [two("", pins[0], pins[1], { kind: "capacitor", capacitance: p.capacitance, initialVoltage: 0 })];
+  }
+  if (INDUCTOR_FAMILY_TYPES.has(component.type)) {
+    const p = component.props as { inductance: number };
+    return [two("", pins[0], pins[1], { kind: "inductor", inductance: p.inductance })];
+  }
+  if (RL_VARIANT_TYPES.has(component.type)) {
+    const p = component.props as { resistance: number; inductance: number };
+    return [two("", pins[0], pins[1], { kind: "rlLoad", resistance: p.resistance, inductance: p.inductance })];
+  }
+  if (TRANSFORMER_VARIANT_TYPES.has(component.type)) {
+    const p1 = byId("p1");
+    const p2 = byId("p2");
+    const s1 = byId("s1");
+    const s2 = byId("s2");
+    return [
+      {
+        id: component.id,
+        label,
+        kind: "transformer",
+        a: nodeOf(p1),
+        b: nodeOf(p2),
+        c: nodeOf(s1),
+        d: nodeOf(s2),
+        pinA: p1.key,
+        pinB: p2.key,
+        pinC: s1.key,
+        pinD: s2.key,
+        turnsRatio: (component.props as { turnsRatio: number }).turnsRatio,
+      } as NetlistElement,
+    ];
+  }
 
   switch (component.type) {
     case "ground":
@@ -330,7 +409,7 @@ export function buildNetlist(components: CircuitComponent[], wires: Wire[]): Net
   for (const wire of wires) unionFind.union(pinKey(wire.from), pinKey(wire.to));
 
   const groundPins = pinsByComponent
-    .filter(({ component }) => component.type === "ground")
+    .filter(({ component }) => GROUND_FAMILY.has(component.type))
     .map(({ pins }) => pins[0].key);
   for (const key of groundPins) unionFind.union(groundPins[0], key);
 

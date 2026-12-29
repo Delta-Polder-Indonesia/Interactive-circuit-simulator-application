@@ -19,3 +19,6 @@ export const ground: ComponentDefinition<"ground"> = {
     line(ctx, [[-4, 12], [4, 12]], style.ink);
   },
 };
+
+/** Semua tipe berwujud ground (termasuk varian pustaka) — dipakai netlistBuilder & engine. */
+export const GROUND_FAMILY: ReadonlySet<string> = new Set(["ground"]);
