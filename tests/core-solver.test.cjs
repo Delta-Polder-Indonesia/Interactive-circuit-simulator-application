@@ -2,7 +2,7 @@ const test = require("node:test");
 const assert = require("node:assert/strict");
 const { solveStep } = require("../.test-dist/core/mnaMatrix.js");
 const { buildNetlist } = require("../.test-dist/core/netlistBuilder.js");
-const { createComponent } = require("../.test-dist/components-catalog/index.js");
+const { createComponent, getPins } = require("../.test-dist/components-catalog/index.js");
 
 function solve(elements, nodeCount, controlled = {}, diodes = {}) {
   return solveStep(
@@ -134,7 +134,7 @@ test("new catalog components map to the intended electrical netlist models", () 
 
   const tvs = one("tvsDiode");
   assert.equal(tvs.kind, "diode");
-  assert.equal(tvs.breakdownVoltage, 18);
+  assert.equal(tvs.breakdownVoltage, 12);
   assert.equal(tvs.maxCurrent, null);
 
   const vccs = one("vccs");
@@ -144,11 +144,28 @@ test("new catalog components map to the intended electrical netlist models", () 
   assert.ok(vccs.transconductance > 0);
 
   for (const type of ["jfetN", "jfetP", "igbtN"]) {
-    const device = one(type);
+    const instance = component(type, `${type}-instance`);
+    const netlist = buildNetlist([instance], []);
+    assert.equal(netlist.elements.length, 1);
+    const device = netlist.elements[0];
     assert.equal(device.kind, "controlledSwitch");
     assert.ok(Number.isInteger(device.controlA));
     assert.ok(Number.isInteger(device.controlB));
     assert.ok(device.onResistance > 0);
+    const pinNodes = Object.fromEntries(getPins(instance).map((pin) => [pin.pinId, netlist.pinNode[pin.key]]));
+    if (type === "jfetN") {
+      assert.equal(device.controlA, pinNodes.g);
+      assert.equal(device.controlB, pinNodes.s);
+      assert.equal(device.threshold, -instance.props.pinchOffVoltage);
+    } else if (type === "jfetP") {
+      assert.equal(device.controlA, pinNodes.s);
+      assert.equal(device.controlB, pinNodes.g);
+      assert.equal(device.threshold, -instance.props.pinchOffVoltage);
+    } else {
+      assert.equal(device.controlA, pinNodes.g);
+      assert.equal(device.controlB, pinNodes.e);
+      assert.equal(device.threshold, instance.props.thresholdVoltage);
+    }
   }
 
   for (const type of ["transformerAirCore", "transformerFerrite", "transformerToroidal", "transformerThreePhase"]) {
