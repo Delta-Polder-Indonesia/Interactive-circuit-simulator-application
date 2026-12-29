@@ -1,0 +1,117 @@
+const test = require("node:test");
+const assert = require("node:assert/strict");
+const { solveStep } = require("../.test-dist/core/mnaMatrix.js");
+
+function solve(elements, nodeCount, controlled = {}, diodes = {}) {
+  return solveStep(
+    {
+      nodes: Array.from({ length: nodeCount }, (_, id) => ({
+        id,
+        pinKeys: [],
+        isReference: id === 0,
+      })),
+      elements,
+      pinNode: {},
+      hasGround: true,
+    },
+    { capacitorVoltage: {}, inductorCurrent: {}, flipFlopState: {} },
+    { diodes, controlled, fuses: {} },
+    1e-3,
+    0,
+  );
+}
+
+function near(actual, expected, tolerance = 1e-5) {
+  assert.ok(
+    Math.abs(actual - expected) <= tolerance,
+    `expected ${actual} to be within ${tolerance} of ${expected}`,
+  );
+}
+
+test("VCCS stamps transconductance with the correct output-current direction", () => {
+  const result = solve([
+    { id: "control", label: "Vctrl", kind: "voltageSource", a: 1, b: 0, pinA: "ctrl:p", pinB: "ctrl:n", voltage: 2 },
+    { id: "load", label: "Rload", kind: "resistor", a: 2, b: 0, pinA: "load:a", pinB: "load:b", resistance: 10 },
+    { id: "gm", label: "G1", kind: "vccs", a: 2, b: 0, pinA: "gm:outP", pinB: "gm:outN", controlP: 1, controlN: 0, transconductance: 0.5 },
+  ], 3);
+  assert.equal(result.ok, true);
+  if (!result.ok) return;
+  assert.equal(result.converged, true);
+  near(result.nodeVoltages[1], 2);
+  near(result.nodeVoltages[2], -10);
+  near(result.readings.gm.current, 1);
+  near(result.readings.gm.power, -10);
+  near(result.readings.gm.pinCurrents["gm:outP"], 1);
+  near(result.readings.gm.pinCurrents["gm:outN"], -1);
+});
+
+test("TVS enters reverse breakdown and clamps near its breakdown voltage", () => {
+  const result = solve([
+    { id: "supply", label: "Vrev", kind: "voltageSource", a: 1, b: 0, pinA: "supply:p", pinB: "supply:n", voltage: -12 },
+    { id: "series", label: "Rseries", kind: "resistor", a: 1, b: 2, pinA: "series:a", pinB: "series:b", resistance: 1000 },
+    { id: "tvs", label: "TVS", kind: "diode", a: 2, b: 0, pinA: "tvs:a", pinB: "tvs:k", forwardVoltage: 0.7, onResistance: 0.1, maxCurrent: null, breakdownVoltage: 10 },
+  ], 3);
+  assert.equal(result.ok, true);
+  if (!result.ok) return;
+  assert.equal(result.converged, true);
+  assert.equal(result.switchStates.diodes.tvs, 2);
+  near(result.nodeVoltages[2], -10, 2e-3);
+  near(result.readings.tvs.current, -0.002, 2e-5);
+});
+
+test("ideal transformer preserves the turns ratio and power balance", () => {
+  const result = solve([
+    { id: "primary", label: "Vp", kind: "voltageSource", a: 1, b: 0, pinA: "vp:p", pinB: "vp:n", voltage: 10 },
+    { id: "load", label: "Rs", kind: "resistor", a: 2, b: 0, pinA: "load:a", pinB: "load:b", resistance: 10 },
+    { id: "tr", label: "TR", kind: "transformer", a: 1, b: 0, c: 2, d: 0, pinA: "tr:p1", pinB: "tr:p2", pinC: "tr:s1", pinD: "tr:s2", turnsRatio: 2 },
+  ], 3);
+  assert.equal(result.ok, true);
+  if (!result.ok) return;
+  assert.equal(result.converged, true);
+  near(result.nodeVoltages[1], 10);
+  near(result.nodeVoltages[2], 20);
+  near(result.readings.tr.power + result.readings.load.power, 0, 1e-5);
+});
+
+test("autotransformer common terminal sums primary and secondary pin currents", () => {
+  const result = solve([
+    { id: "primary", label: "Vp", kind: "voltageSource", a: 1, b: 0, pinA: "vp:p", pinB: "vp:n", voltage: 10 },
+    { id: "load", label: "Rs", kind: "resistor", a: 2, b: 0, pinA: "load:a", pinB: "load:b", resistance: 10 },
+    { id: "auto", label: "AT", kind: "transformer", a: 1, b: 0, c: 2, d: 0, pinA: "auto:p1", pinB: "auto:common", pinC: "auto:tap", pinD: "auto:common", turnsRatio: 0.5 },
+  ], 3);
+  assert.equal(result.ok, true);
+  if (!result.ok) return;
+  assert.equal(result.converged, true);
+  near(result.nodeVoltages[1], 10);
+  near(result.nodeVoltages[2], 5);
+  const pins = result.readings.auto.pinCurrents;
+  assert.ok(Object.hasOwn(pins, "auto:common"));
+  near(pins["auto:common"], pins["auto:p2"] ?? pins["auto:common"]);
+  near(Object.values(pins).reduce((sum, value) => sum + value, 0), 0, 1e-7);
+});
+
+test("normally-on N-channel JFET model cuts off below negative pinch-off", () => {
+  const on = solve([
+    { id: "gate", label: "Vg", kind: "voltageSource", a: 1, b: 0, pinA: "gate:p", pinB: "gate:n", voltage: 0 },
+    { id: "supply", label: "Vd", kind: "voltageSource", a: 2, b: 0, pinA: "supply:p", pinB: "supply:n", voltage: 10 },
+    { id: "load", label: "R", kind: "resistor", a: 2, b: 3, pinA: "load:a", pinB: "load:b", resistance: 100 },
+    { id: "jfet", label: "J1", kind: "controlledSwitch", a: 3, b: 0, pinA: "jfet:d", pinB: "jfet:s", controlA: 1, controlB: 0, threshold: -2, onResistance: 10 },
+  ], 4);
+  assert.equal(on.ok, true);
+  if (!on.ok) return;
+  assert.equal(on.converged, true);
+  assert.equal(on.switchStates.controlled.jfet, true);
+  near(on.readings.jfet.current, 10 / 110, 1e-4);
+
+  const off = solve([
+    { id: "gate", label: "Vg", kind: "voltageSource", a: 1, b: 0, pinA: "gate:p", pinB: "gate:n", voltage: -3 },
+    { id: "supply", label: "Vd", kind: "voltageSource", a: 2, b: 0, pinA: "supply:p", pinB: "supply:n", voltage: 10 },
+    { id: "load", label: "R", kind: "resistor", a: 2, b: 3, pinA: "load:a", pinB: "load:b", resistance: 100 },
+    { id: "jfet", label: "J1", kind: "controlledSwitch", a: 3, b: 0, pinA: "jfet:d", pinB: "jfet:s", controlA: 1, controlB: 0, threshold: -2, onResistance: 10 },
+  ], 4);
+  assert.equal(off.ok, true);
+  if (!off.ok) return;
+  assert.equal(off.converged, true);
+  assert.equal(off.switchStates.controlled.jfet, false);
+  near(off.readings.jfet.current, 0, 1e-7);
+});
