@@ -5,7 +5,7 @@ import { TWO_PIN_HORIZONTAL, leads, line } from "./symbolUtils";
 export const diode: ComponentDefinition<"diode"> = {
   type: "diode",
   name: "Dioda",
-  category: "Aktif & Semikonduktor",
+  category: "Dioda & LED",
   prefix: "D",
   description: "Meneruskan arus hanya dari anoda ke katoda",
   pins: TWO_PIN_HORIZONTAL("Anoda", "Katoda", "a", "k"),

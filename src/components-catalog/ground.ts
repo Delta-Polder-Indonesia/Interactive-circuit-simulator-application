@@ -4,7 +4,7 @@ import { line } from "./symbolUtils";
 export const ground: ComponentDefinition<"ground"> = {
   type: "ground",
   name: "Ground",
-  category: "Sumber & Daya",
+  category: "Ground",
   prefix: "GND",
   description: "Node referensi 0 V",
   pins: [{ id: "g", name: "0V", offset: { x: 0, y: -1 } }],

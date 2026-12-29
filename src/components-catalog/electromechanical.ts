@@ -5,7 +5,7 @@ import { TWO_PIN_HORIZONTAL, circleBody, jointDot, leads, line, symbolText } fro
 export const spdtSwitch: ComponentDefinition<"spdtSwitch"> = {
   type: "spdtSwitch",
   name: "Saklar SPDT",
-  category: "Saklar & Relai",
+  category: "Saklar",
   prefix: "S",
   description: "Saklar tukar 3 terminal: COM terhubung ke NO atau NC",
   pins: [
@@ -46,7 +46,7 @@ export const spdtSwitch: ComponentDefinition<"spdtSwitch"> = {
 export const relay: ComponentDefinition<"relay"> = {
   type: "relay",
   name: "Relai",
-  category: "Saklar & Relai",
+  category: "Relai & Sekering",
   prefix: "K",
   description: "Kontak COM-NO menutup bila tegangan kumparan mencapai tegangan kerja",
   pins: [
@@ -93,7 +93,7 @@ export const relay: ComponentDefinition<"relay"> = {
 export const buzzer: ComponentDefinition<"buzzer"> = {
   type: "buzzer",
   name: "Buzzer",
-  category: "Beban & Output",
+  category: "Audio & Motor",
   prefix: "BZ",
   description: "Beban yang berbunyi bila dialiri arus (digambar dengan gelombang suara)",
   pins: TWO_PIN_HORIZONTAL("A", "B"),
@@ -117,7 +117,7 @@ export const buzzer: ComponentDefinition<"buzzer"> = {
 export const speaker: ComponentDefinition<"speaker"> = {
   type: "speaker",
   name: "Speaker",
-  category: "Beban & Output",
+  category: "Audio & Motor",
   prefix: "SPK",
   description: "Beban RL: membran bergetar mengikuti arus AC yang melewatinya",
   pins: TWO_PIN_HORIZONTAL("A", "B"),
@@ -153,7 +153,7 @@ export const speaker: ComponentDefinition<"speaker"> = {
 export const dcMotor: ComponentDefinition<"dcMotor"> = {
   type: "dcMotor",
   name: "Motor DC",
-  category: "Beban & Output",
+  category: "Audio & Motor",
   prefix: "M",
   description: "Beban RL: berputar makin cepat mengikuti arus yang melewatinya",
   pins: TWO_PIN_HORIZONTAL("A", "B"),

@@ -1,4 +1,4 @@
-import type { ComponentDefinition, ComponentReading, ComponentType, PinDefinition, SymbolStyle } from "../types";
+import type { ComponentCategory, ComponentDefinition, ComponentReading, ComponentType, PinDefinition, SymbolStyle } from "../types";
 import { formatSI } from "../utils";
 import { TWO_PIN_HORIZONTAL, circleBody, jointDot, leads, line, symbolText } from "./symbolUtils";
 
@@ -124,7 +124,7 @@ function groundHatch(ctx: CanvasRenderingContext2D, style: SymbolStyle, cx: numb
 
 function voltageVariant<K extends ComponentType>(type: K, name: string, draw: DrawFn): ComponentDefinition<K> {
   return {
-    type, name, category: "Sumber & Daya", prefix: "V", description: "Sumber tegangan DC (gaya simbol pustaka)",
+    type, name, category: "Sumber Tegangan & Arus", prefix: "V", description: "Sumber tegangan DC (gaya simbol pustaka)",
     pins: TWO_PIN_HORIZONTAL("+", "-"),
     defaultProps: { voltage: 5 }, defaultRotation: 0, fields: [...VOLTAGE_FIELDS],
     summary: (p: { voltage: number }) => formatSI(p.voltage, "V"),
@@ -170,7 +170,7 @@ export const voltageSourceV = voltageVariant("voltageSourceV", "Sumber Tegangan 
 
 function currentVariant<K extends ComponentType>(type: K, name: string, draw: DrawFn): ComponentDefinition<K> {
   return {
-    type, name, category: "Sumber & Daya", prefix: "I", description: "Sumber arus DC (gaya simbol pustaka)",
+    type, name, category: "Sumber Tegangan & Arus", prefix: "I", description: "Sumber arus DC (gaya simbol pustaka)",
     pins: TWO_PIN_HORIZONTAL("A", "B"),
     defaultProps: { current: 0.01 }, defaultRotation: 0, fields: [...CURRENT_FIELDS],
     summary: (p: { current: number }) => formatSI(p.current, "A"),
@@ -200,7 +200,7 @@ function acVariant<K extends ComponentType>(
   type: K, name: string, description: string, waveform: string, draw: DrawFn,
 ): ComponentDefinition<K> {
   return {
-    type, name, category: "Sumber & Daya", prefix: "V", description,
+    type, name, category: "Sumber Tegangan & Arus", prefix: "V", description,
     pins: TWO_PIN_HORIZONTAL("+", "-"),
     defaultProps: { amplitude: 5, frequency: 1, offset: 0, waveform },
     defaultRotation: 0, fields: [...AC_FIELDS],
@@ -252,7 +252,7 @@ export const functionGenerator = acVariant("functionGenerator", "Generator Fungs
 
 function batteryVariant<K extends ComponentType>(type: K, name: string, draw: DrawFn): ComponentDefinition<K> {
   return {
-    type, name, category: "Sumber & Daya", prefix: "BT", description: "Baterai (gaya simbol pustaka): sumber DC dengan resistansi internal",
+    type, name, category: "Baterai & Sel Surya", prefix: "BT", description: "Baterai (gaya simbol pustaka): sumber DC dengan resistansi internal",
     pins: TWO_PIN_HORIZONTAL("+", "-"),
     defaultProps: { voltage: 9, internalResistance: 1 },
     defaultRotation: 0, fields: [...BATTERY_FIELDS],
@@ -323,7 +323,7 @@ function antennaVariant<K extends ComponentType>(
   type: K, name: string, description: string, pins: readonly PinDefinition[], draw: DrawFn,
 ): ComponentDefinition<K> {
   return {
-    type, name, category: "Sumber & Daya", prefix: "ANT", description,
+    type, name, category: "Antena", prefix: "ANT", description,
     pins,
     defaultProps: { amplitude: 1, frequency: 100e6, offset: 0, waveform: "sine" },
     defaultRotation: 0, fields: [...AC_FIELDS],
@@ -410,7 +410,7 @@ function meterCircle(ctx: CanvasRenderingContext2D, style: SymbolStyle): void {
 }
 
 export const ammeterArrow = {
-  type: "ammeterArrow", name: "Amperemeter (panah)", category: "Sensor & Pengukur", prefix: "A",
+  type: "ammeterArrow", name: "Amperemeter (panah)", category: "Meter & Pengukur", prefix: "A",
   description: "Mengukur arus yang melewatinya (dipasang seri)",
   pins: TWO_PIN_HORIZONTAL("A", "B"),
   defaultProps: { resistance: 0.01 }, defaultRotation: 0, fields: [...AMMETER_FIELDS],
@@ -422,7 +422,7 @@ export const ammeterArrow = {
 } as unknown as ComponentDefinition<"ammeterArrow">;
 
 export const ammeterNeedle = {
-  type: "ammeterNeedle", name: "Amperemeter Jarum", category: "Sensor & Pengukur", prefix: "A",
+  type: "ammeterNeedle", name: "Amperemeter Jarum", category: "Meter & Pengukur", prefix: "A",
   description: "Amperemeter analog: jarum menyimpang mengikuti arus yang melewatinya",
   pins: TWO_PIN_HORIZONTAL("A", "B"),
   defaultProps: { resistance: 0.01 }, defaultRotation: 0, fields: [...AMMETER_FIELDS],
@@ -443,7 +443,7 @@ export const ammeterNeedle = {
 
 function voltmeterVariant<K extends ComponentType>(type: K, name: string, draw: DrawFn): ComponentDefinition<K> {
   return {
-    type, name, category: "Sensor & Pengukur", prefix: "VM", description: "Mengukur tegangan antar kedua terminal (dipasang paralel)",
+    type, name, category: "Meter & Pengukur", prefix: "VM", description: "Mengukur tegangan antar kedua terminal (dipasang paralel)",
     pins: TWO_PIN_HORIZONTAL("+", "-"),
     defaultProps: { internalResistance: 1e6 }, defaultRotation: 0, fields: [...VOLTMETER_FIELDS],
     summary: (p: { internalResistance: number }) => formatSI(p.internalResistance, "Ω"),
@@ -463,7 +463,7 @@ export const voltmeterStep = voltmeterVariant("voltmeterStep", "Voltmeter (tangg
 
 function thermistorVariant<K extends ComponentType>(type: K, name: string, draw: DrawFn): ComponentDefinition<K> {
   return {
-    type, name, category: "Sensor & Pengukur", prefix: "TH", description: "Termistor NTC dalam lingkaran: R = R25 · exp(β·(1/T − 1/298,15))",
+    type, name, category: "Sensor", prefix: "TH", description: "Termistor NTC dalam lingkaran: R = R25 · exp(β·(1/T − 1/298,15))",
     pins: TWO_PIN_HORIZONTAL("A", "B"),
     defaultProps: { resistanceAt25: 10000, temperature: 25, beta: 3950 },
     defaultRotation: 0, fields: [...THERMISTOR_FIELDS],
@@ -516,7 +516,7 @@ function bodyPoly(ctx: CanvasRenderingContext2D, s: SymbolStyle, pts: readonly (
 
 function opampVariant<K extends ComponentType>(type: K, name: string, description: string, draw: DrawFn): ComponentDefinition<K> {
   return {
-    type, name, category: "Aktif & Semikonduktor", prefix: "OP", description,
+    type, name, category: "IC & Penguat", prefix: "OP", description,
     pins: OPAMP_PINS,
     defaultProps: { gain: 100000, saturationVoltage: 12 },
     defaultRotation: 0, fields: [...OPAMP_FIELDS],
@@ -578,7 +578,7 @@ export const bufferBlock = opampVariant("bufferBlock", "Buffer (pentagon)", "Buf
 
 function crystalVariant<K extends ComponentType>(type: K, name: string, draw: DrawFn): ComponentDefinition<K> {
   return {
-    type, name, category: "Pasif", prefix: "X", description: "Resonator kristal: seri RLC dengan f = 1/(2π√(LC))",
+    type, name, category: "Kristal", prefix: "X", description: "Resonator kristal: seri RLC dengan f = 1/(2π√(LC))",
     pins: TWO_PIN_HORIZONTAL("A", "B"),
     defaultProps: { frequency: 1000, capacitance: 20e-12, resistance: 10 },
     defaultRotation: 0, fields: [...CRYSTAL_FIELDS],
@@ -644,7 +644,7 @@ export const crystalTwin = crystalVariant("crystalTwin", "Kristal (ganda)", (ctx
 
 function fuseVariant<K extends ComponentType>(type: K, name: string, draw: DrawFn): ComponentDefinition<K> {
   return {
-    type, name, category: "Saklar & Relai", prefix: "F", description: "Sekering: putus otomatis bila arus melebihi rating",
+    type, name, category: "Relai & Sekering", prefix: "F", description: "Sekering: putus otomatis bila arus melebihi rating",
     pins: TWO_PIN_HORIZONTAL("A", "B"),
     defaultProps: { rating: 0.5, resistance: 0.1 },
     defaultRotation: 0, fields: [...FUSE_FIELDS],
@@ -670,7 +670,7 @@ export const fuseLong = fuseVariant("fuseLong", "Sekering (panjang)", (ctx, s) =
 
 function lampVariant<K extends ComponentType>(type: K, name: string, draw: DrawFn): ComponentDefinition<K> {
   return {
-    type, name, category: "Beban & Output", prefix: "LMP", description: "Lampu pijar: bercahaya makin terang mengikuti daya yang diserap",
+    type, name, category: "Lampu, Display & Beban", prefix: "LMP", description: "Lampu pijar: bercahaya makin terang mengikuti daya yang diserap",
     pins: TWO_PIN_HORIZONTAL("A", "B"),
     defaultProps: { resistance: 100 },
     defaultRotation: 0, fields: [...LAMP_FIELDS],
@@ -740,7 +740,7 @@ export const lampInline = lampVariant("lampInline", "Lampu (inline)", (ctx, s) =
 
 function speakerVariant<K extends ComponentType>(type: K, name: string, description: string, draw: DrawFn): ComponentDefinition<K> {
   return {
-    type, name, category: "Beban & Output", prefix: "SPK", description,
+    type, name, category: "Audio & Motor", prefix: "SPK", description,
     pins: TWO_PIN_HORIZONTAL("A", "B"),
     defaultProps: { resistance: 8, inductance: 0.001 },
     defaultRotation: 0, fields: [...SPEAKER_FIELDS],
@@ -825,7 +825,7 @@ export const speakerDAlt2 = speakerVariant("speakerDAlt2", "Speaker (D 3)", "Spe
 export const ledDome: ComponentDefinition<"ledDome"> = {
   type: "ledDome",
   name: "LED (kubah)",
-  category: "Aktif & Semikonduktor",
+  category: "Dioda & LED",
   prefix: "LED",
   description: "LED berkemasan kubah (model dioda pemancar cahaya)",
   pins: TWO_PIN_HORIZONTAL("Anoda", "Katoda"),
@@ -856,7 +856,7 @@ export const ledDome: ComponentDefinition<"ledDome"> = {
 export const ldrBoxLight: ComponentDefinition<"ldrBoxLight"> = {
   type: "ldrBoxLight",
   name: "LDR (kotak cahaya)",
-  category: "Sensor & Pengukur",
+  category: "Sensor",
   prefix: "LDR",
   description: "Fotoresistor kotak dengan panah cahaya: resistansi turun saat terang",
   pins: TWO_PIN_HORIZONTAL("A", "B"),
@@ -881,7 +881,7 @@ export const ldrBoxLight: ComponentDefinition<"ldrBoxLight"> = {
 export const photodiodeCircleArrows: ComponentDefinition<"photodiodeCircleArrows"> = {
   type: "photodiodeCircleArrows",
   name: "Fotodioda (lingkaran panah)",
-  category: "Aktif & Semikonduktor",
+  category: "Dioda & LED",
   prefix: "PD",
   description: "Fotodioda dalam lingkaran dengan dua panah cahaya masuk",
   pins: TWO_PIN_HORIZONTAL("Anoda", "Katoda"),
@@ -907,7 +907,7 @@ const GROUND_PIN: readonly PinDefinition[] = [{ id: "g", name: "0V", offset: { x
 
 function groundVariant<K extends ComponentType>(type: K, name: string, draw: DrawFn): ComponentDefinition<K> {
   return {
-    type, name, category: "Sumber & Daya", prefix: "GND", description: "Node referensi 0 V (gaya simbol pustaka)",
+    type, name, category: "Ground", prefix: "GND", description: "Node referensi 0 V (gaya simbol pustaka)",
     pins: GROUND_PIN,
     defaultProps: {}, defaultRotation: 0,
     fields: [],
@@ -961,9 +961,9 @@ export const groundMany = groundVariant("groundMany", "Ground (banyak garis)", (
 
 // ============================== TERMINAL & KONEKTOR ==============================
 
-function connectorShortVariant<K extends ComponentType>(type: K, name: string, description: string, draw: DrawFn): ComponentDefinition<K> {
+function connectorShortVariant<K extends ComponentType>(type: K, name: string, description: string, draw: DrawFn, category: ComponentCategory = "Konektor & Soket"): ComponentDefinition<K> {
   return {
-    type, name, category: "Terminal & Konektor", prefix: "J", description,
+    type, name, category, prefix: "J", description,
     pins: TWO_PIN_HORIZONTAL("A", "B"),
     defaultProps: {}, defaultRotation: 0,
     fields: [],
@@ -1004,14 +1004,14 @@ export const connectorFork = connectorShortVariant("connectorFork", "Terminal Ga
   line(ctx, [[10, 0], [30, 9]], s.ink);
   line(ctx, [[30, -9], [40, 0]], s.ink);
   line(ctx, [[30, 9], [40, 0]], s.ink);
-});
+}, "Terminal");
 export const connectorBlade = connectorShortVariant("connectorBlade", "Terminal Pisau", "Terminal pisau penghubung", (ctx, s) => {
   line(ctx, [[-40, 0], [4, 0]], s.leadA);
   ctx.fillStyle = s.ink;
   ctx.beginPath();
   ctx.rect(4, -5, 32, 10);
   ctx.fill();
-});
+}, "Terminal");
 export const connectorRing = connectorShortVariant("connectorRing", "Konektor (cincin)", "Penghubung cincin tebal", (ctx, s) => {
   leads(ctx, s, 15);
   ctx.save();
@@ -1048,7 +1048,7 @@ const T_PINS_DOWN: readonly PinDefinition[] = [
 
 function terminalTVariant<K extends ComponentType>(type: K, name: string, up: boolean): ComponentDefinition<K> {
   return {
-    type, name, category: "Terminal & Konektor", prefix: "T", description: "Terminal T: ketiga ujung terhubung (sambungan)",
+    type, name, category: "Terminal", prefix: "T", description: "Terminal T: ketiga ujung terhubung (sambungan)",
     pins: up ? T_PINS_UP : T_PINS_DOWN,
     defaultProps: {}, defaultRotation: 0,
     fields: [],
@@ -1066,7 +1066,7 @@ export const terminalTDown = terminalTVariant("terminalTDown", "Terminal T Terba
 
 function jumperVariant<K extends ComponentType>(type: K, name: string, closed: boolean, draw: DrawFn): ComponentDefinition<K> {
   return {
-    type, name, category: "Terminal & Konektor", prefix: "J", description: closed ? "Jumper tertutup: menghubung dua jalur (klik ganda untuk mengubah)" : "Jumper terputus: kedua jalur tidak terhubung (klik ganda untuk mengubah)",
+    type, name, category: "Konektor & Soket", prefix: "J", description: closed ? "Jumper tertutup: menghubung dua jalur (klik ganda untuk mengubah)" : "Jumper terputus: kedua jalur tidak terhubung (klik ganda untuk mengubah)",
     pins: [
       { id: "a", name: "Jalur 1", offset: { x: -2, y: 0 } },
       { id: "b", name: "Jalur 2", offset: { x: 2, y: 0 } },
@@ -1130,9 +1130,9 @@ function socketPins(count: number): readonly PinDefinition[] {
   ];
 }
 
-function socketVariant<K extends ComponentType>(type: K, name: string, pinCount: number, draw: DrawFn): ComponentDefinition<K> {
+function socketVariant<K extends ComponentType>(type: K, name: string, pinCount: number, draw: DrawFn, category: ComponentCategory = "Konektor & Soket"): ComponentDefinition<K> {
   return {
-    type, name, category: "Terminal & Konektor", prefix: "X", description: "Soket/konektor fisik: kontak-kontaknya tersedia di palet untuk disambungkan",
+    type, name, category, prefix: "X", description: "Soket/konektor fisik: kontak-kontaknya tersedia di palet untuk disambungkan",
     pins: socketPins(pinCount),
     defaultProps: {}, defaultRotation: 0,
     fields: [],
@@ -1279,14 +1279,14 @@ export const terminalBlock4 = socketVariant("terminalBlock4", "Blok Terminal (4)
   line(ctx, [[10, -10], [40, -10]], s.leadA);
   line(ctx, [[-10, 10], [-40, 10]], s.leadB);
   line(ctx, [[10, 30], [40, 30]], s.leadB);
-});
+}, "Terminal");
 
 // ============================== BEBAN LAIN ==============================
 
 export const loadVariableBox: ComponentDefinition<"loadVariableBox"> = {
   type: "loadVariableBox",
   name: "Beban Variabel (kotak)",
-  category: "Beban & Output",
+  category: "Lampu, Display & Beban",
   prefix: "RL",
   description: "Beban kotak dengan hambatan zigzag dan penunjuk atur",
   pins: TWO_PIN_HORIZONTAL("A", "B"),
@@ -1305,7 +1305,7 @@ export const loadVariableBox: ComponentDefinition<"loadVariableBox"> = {
 export const impedanceLoad: ComponentDefinition<"impedanceLoad"> = {
   type: "impedanceLoad",
   name: "Beban Impedansi (Z)",
-  category: "Beban & Output",
+  category: "Lampu, Display & Beban",
   prefix: "Z",
   description: "Beban impedansi umum (model RL: resistansi + induktansi)",
   pins: TWO_PIN_HORIZONTAL("A", "B"),
@@ -1349,7 +1349,7 @@ function regulatorVariant<K extends ComponentType>(
   type: K, name: string, tag: string, description: string, bottomId: string, bottomName: string, bottomLabel: string, defaultVoltage: number, negative: boolean,
 ): ComponentDefinition<K> {
   return {
-    type, name, category: "Aktif & Semikonduktor", prefix: "IC", description,
+    type, name, category: "IC & Penguat", prefix: "IC", description,
     pins: [
       { id: "in", name: "Input", offset: { x: -1, y: -1 } },
       { id: "out", name: "Output", offset: { x: 1, y: -1 } },

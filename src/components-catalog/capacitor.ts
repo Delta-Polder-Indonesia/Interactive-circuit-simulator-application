@@ -5,7 +5,7 @@ import { TWO_PIN_HORIZONTAL, leads, line } from "./symbolUtils";
 export const capacitor: ComponentDefinition<"capacitor"> = {
   type: "capacitor",
   name: "Kapasitor",
-  category: "Pasif",
+  category: "Kapasitor",
   prefix: "C",
   description: "Menyimpan muatan: I = C x dV/dt",
   pins: TWO_PIN_HORIZONTAL("+", "-"),

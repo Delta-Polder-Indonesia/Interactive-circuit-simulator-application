@@ -8,7 +8,7 @@ const LED_COLOR = "220, 38, 38";
 export const led: ComponentDefinition<"led"> = {
   type: "led",
   name: "LED",
-  category: "Aktif & Semikonduktor",
+  category: "Dioda & LED",
   prefix: "LED",
   description: "Menyala bila dibias maju melebihi tegangan maju",
   pins: TWO_PIN_HORIZONTAL("Anoda", "Katoda", "a", "k"),

@@ -5,7 +5,7 @@ import { TWO_PIN_HORIZONTAL, leads, line } from "./symbolUtils";
 export const voltageSource: ComponentDefinition<"voltageSource"> = {
   type: "voltageSource",
   name: "Sumber DC",
-  category: "Sumber & Daya",
+  category: "Sumber Tegangan & Arus",
   prefix: "V",
   description: "Sumber tegangan DC ideal",
   pins: TWO_PIN_HORIZONTAL("+", "-"),

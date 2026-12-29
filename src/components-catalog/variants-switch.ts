@@ -50,7 +50,7 @@ function spstVariant<K extends ComponentType>(
   type: K, name: string, description: string, body: SpstBody, customFrame = false,
 ): ComponentDefinition<K> {
   return {
-    type, name, category: "Saklar & Relai", prefix: "S", description,
+    type, name, category: "Saklar", prefix: "S", description,
     pins: TWO_PIN_HORIZONTAL("A", "B"),
     defaultProps: { closed: false },
     defaultRotation: 0,
@@ -74,7 +74,7 @@ function spdtVariant<K extends ComponentType>(
   type: K, name: string, description: string, pins: readonly PinDefinition[], body: SpdtBody,
 ): ComponentDefinition<K> {
   return {
-    type, name, category: "Saklar & Relai", prefix: "S", description,
+    type, name, category: "Saklar", prefix: "S", description,
     pins,
     defaultProps: { position: "NO" },
     defaultRotation: 0,
@@ -99,7 +99,7 @@ function dpdtVariant<K extends ComponentType>(
   type: K, name: string, description: string, pins: readonly PinDefinition[], body: SpdtBody,
 ): ComponentDefinition<K> {
   return {
-    type, name, category: "Saklar & Relai", prefix: "S", description,
+    type, name, category: "Saklar", prefix: "S", description,
     pins,
     defaultProps: { position: "NO" },
     defaultRotation: 0,
@@ -117,7 +117,7 @@ function rotaryVariant<K extends ComponentType>(
 ): ComponentDefinition<K> {
   const options = throwLabels.map((label, i) => ({ value: `t${i + 1}`, label }));
   return {
-    type, name, category: "Saklar & Relai", prefix: "S", description,
+    type, name, category: "Saklar", prefix: "S", description,
     pins,
     defaultProps: { position: "t1" },
     defaultRotation: 0,

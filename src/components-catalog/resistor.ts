@@ -5,7 +5,7 @@ import { TWO_PIN_HORIZONTAL, leads, line } from "./symbolUtils";
 export const resistor: ComponentDefinition<"resistor"> = {
   type: "resistor",
   name: "Resistor",
-  category: "Pasif",
+  category: "Resistor & Potensiometer",
   prefix: "R",
   description: "Menghambat arus sesuai hukum Ohm: V = I x R",
   pins: TWO_PIN_HORIZONTAL("A", "B"),

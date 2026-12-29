@@ -10,7 +10,7 @@ function diagonalArrowLocal(ctx: CanvasRenderingContext2D, color: string): void 
 export const variableCapacitor: ComponentDefinition<"variableCapacitor"> = {
   type: "variableCapacitor",
   name: "Kapasitor Variabel",
-  category: "Pasif",
+  category: "Kapasitor",
   prefix: "CV",
   description: "Kapasitor yang kapasitansinya dapat diatur",
   pins: TWO_PIN_HORIZONTAL("+", "-"),
@@ -31,7 +31,7 @@ export const variableCapacitor: ComponentDefinition<"variableCapacitor"> = {
 export const variableInductor: ComponentDefinition<"variableInductor"> = {
   type: "variableInductor",
   name: "Induktor Variabel",
-  category: "Pasif",
+  category: "Induktor",
   prefix: "LV",
   description: "Induktor yang induktansinya dapat diatur",
   pins: TWO_PIN_HORIZONTAL("A", "B"),
@@ -52,7 +52,7 @@ export const variableInductor: ComponentDefinition<"variableInductor"> = {
 export const crystal: ComponentDefinition<"crystal"> = {
   type: "crystal",
   name: "Kristal",
-  category: "Pasif",
+  category: "Kristal",
   prefix: "X",
   description: "Resonator presisi: seri RLC dengan f = 1/(2π√(LC))",
   pins: TWO_PIN_HORIZONTAL("A", "B"),
@@ -80,7 +80,7 @@ export const crystal: ComponentDefinition<"crystal"> = {
 export const transformer: ComponentDefinition<"transformer"> = {
   type: "transformer",
   name: "Transformator",
-  category: "Pasif",
+  category: "Transformator",
   prefix: "T",
   description: "Ideal: Vs = n × Vp dan Ip = −n × Is (n = rasio sekunder/primer)",
   pins: [
