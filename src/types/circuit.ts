@@ -7,6 +7,15 @@ export interface Point {
 
 export type Rotation = 0 | 90 | 180 | 270;
 
+export type WaveformKind = "sine" | "square" | "triangle";
+
+export type LogicGateKind = "and" | "or" | "nand" | "nor" | "xor" | "not" | "buffer";
+
+export interface LogicGateProps {
+  outputVoltage: number;
+  thresholdVoltage: number;
+}
+
 export interface ComponentPropsMap {
   resistor: { resistance: number };
   capacitor: { capacitance: number; initialVoltage: number };
@@ -16,6 +25,42 @@ export interface ComponentPropsMap {
   diode: { forwardVoltage: number; onResistance: number };
   switch: { closed: boolean };
   ground: Record<string, never>;
+  acVoltageSource: { amplitude: number; frequency: number; offset: number; waveform: WaveformKind };
+  battery: { voltage: number; internalResistance: number };
+  dcCurrentSource: { current: number };
+  acCurrentSource: { amplitude: number; frequency: number; offset: number; waveform: WaveformKind };
+  solarCell: { lightLevel: number; openCircuitVoltage: number; seriesResistance: number };
+  variableResistor: { resistance: number };
+  potentiometer: { totalResistance: number; position: number };
+  ldr: { darkResistance: number; illuminatedResistance: number; lightLevel: number };
+  thermistor: { resistanceAt25: number; temperature: number; beta: number };
+  fuse: { rating: number; resistance: number };
+  ammeter: { resistance: number };
+  voltmeter: { internalResistance: number };
+  lamp: { resistance: number };
+  variableCapacitor: { capacitance: number };
+  variableInductor: { inductance: number };
+  crystal: { frequency: number; capacitance: number; resistance: number };
+  transformer: { turnsRatio: number };
+  zenerDiode: { forwardVoltage: number; onResistance: number; breakdownVoltage: number };
+  photodiode: { forwardVoltage: number; onResistance: number; shortCircuitCurrent: number; lightLevel: number };
+  bjtNpn: { thresholdVoltage: number; onResistance: number };
+  bjtPnp: { thresholdVoltage: number; onResistance: number };
+  mosfetN: { thresholdVoltage: number; onResistance: number };
+  mosfetP: { thresholdVoltage: number; onResistance: number };
+  opamp: { gain: number; saturationVoltage: number };
+  relay: { coilResistance: number; operateVoltage: number; contactResistance: number };
+  spdtSwitch: { position: "NO" | "NC" };
+  buzzer: { resistance: number };
+  speaker: { resistance: number; inductance: number };
+  dcMotor: { resistance: number; inductance: number };
+  andGate: LogicGateProps;
+  orGate: LogicGateProps;
+  nandGate: LogicGateProps;
+  norGate: LogicGateProps;
+  xorGate: LogicGateProps;
+  notGate: LogicGateProps;
+  bufferGate: LogicGateProps;
 }
 
 export type ComponentType = keyof ComponentPropsMap;
@@ -75,15 +120,74 @@ interface TwoTerminal {
   a: number;
   /** Node pin kedua (negatif / katoda). */
   b: number;
+  /** Kunci pin pertama (untuk injeksi arus kabel). */
+  pinA: string;
+  /** Kunci pin kedua. */
+  pinB: string;
 }
 
 export type NetlistElement =
   | (TwoTerminal & { kind: "resistor"; resistance: number })
   | (TwoTerminal & { kind: "capacitor"; capacitance: number; initialVoltage: number })
   | (TwoTerminal & { kind: "inductor"; inductance: number })
-  | (TwoTerminal & { kind: "voltageSource"; voltage: number })
-  | (TwoTerminal & { kind: "diode"; forwardVoltage: number; onResistance: number; maxCurrent: number | null })
-  | (TwoTerminal & { kind: "switch"; closed: boolean });
+  | (TwoTerminal & { kind: "voltageSource"; voltage: number; internalResistance?: number })
+  | (TwoTerminal & {
+      kind: "acVoltageSource";
+      amplitude: number;
+      frequency: number;
+      offset: number;
+      waveform: WaveformKind;
+    })
+  | (TwoTerminal & { kind: "currentSource"; current: number })
+  | (TwoTerminal & {
+      kind: "acCurrentSource";
+      amplitude: number;
+      frequency: number;
+      offset: number;
+      waveform: WaveformKind;
+    })
+  | (TwoTerminal & {
+      kind: "diode";
+      forwardVoltage: number;
+      onResistance: number;
+      maxCurrent: number | null;
+      breakdownVoltage?: number | null;
+    })
+  | (TwoTerminal & { kind: "switch"; closed: boolean })
+  | (TwoTerminal & { kind: "fuse"; resistance: number; rating: number })
+  | (TwoTerminal & { kind: "photodiode"; forwardVoltage: number; onResistance: number; photoCurrent: number })
+  | (TwoTerminal & { kind: "solarCell"; openCircuitVoltage: number; seriesResistance: number; lightLevel: number })
+  | (TwoTerminal & { kind: "rlLoad"; resistance: number; inductance: number })
+  | (TwoTerminal & { kind: "crystal"; resistance: number; inductance: number; capacitance: number })
+  | (TwoTerminal & {
+      kind: "controlledSwitch";
+      controlA: number;
+      controlB: number;
+      threshold: number;
+      onResistance: number;
+    })
+  | (TwoTerminal & {
+      kind: "vcvs";
+      controlP: number;
+      controlN: number;
+      gain: number;
+      saturationVoltage: number;
+    })
+  | (TwoTerminal & {
+      kind: "logicSource";
+      gate: LogicGateKind;
+      inputs: number[];
+      outputVoltage: number;
+      threshold: number;
+    })
+  | (TwoTerminal & {
+      kind: "transformer";
+      c: number;
+      d: number;
+      pinC: string;
+      pinD: string;
+      turnsRatio: number;
+    });
 
 export interface Netlist {
   nodes: CircuitNode[];
@@ -99,6 +203,8 @@ export interface PropertyField<K extends ComponentType> {
   min: number;
   max: number;
   scale: "linear" | "log";
+  kind?: "number" | "select";
+  options?: readonly { value: string; label: string }[];
 }
 
 export interface SymbolStyle {
@@ -108,9 +214,19 @@ export interface SymbolStyle {
   paper: string;
 }
 
+export type ComponentCategory =
+  | "Sumber & Daya"
+  | "Pasif"
+  | "Aktif & Semikonduktor"
+  | "Saklar & Relai"
+  | "Sensor & Pengukur"
+  | "Beban & Output"
+  | "Logika Digital";
+
 export interface ComponentDefinition<K extends ComponentType> {
   type: K;
   name: string;
+  category: ComponentCategory;
   prefix: string;
   description: string;
   pins: readonly PinDefinition[];

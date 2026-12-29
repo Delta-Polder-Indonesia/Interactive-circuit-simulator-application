@@ -1,26 +1,255 @@
 import { getPins, pinKey } from "../components-catalog";
-import type { CircuitComponent, CircuitNode, Netlist, NetlistElement, Wire } from "../types";
+import { GATE_KIND_BY_TYPE } from "../components-catalog/logic";
+import type {
+  CircuitComponent,
+  CircuitNode,
+  Netlist,
+  NetlistElement,
+  Pin,
+  Wire,
+} from "../types";
 import { UnionFind } from "./unionFind";
 
-function toElement(component: CircuitComponent, a: number, b: number): NetlistElement | null {
-  const base = { id: component.id, label: component.label, a, b };
+type PinNode = (pin: Pin) => number;
+
+function clampResistance(r: number): number {
+  return Math.min(1e12, Math.max(1e-3, r));
+}
+
+/**
+ * Mengubah satu komponen kanvas menjadi satu atau lebih elemen jala.
+ * Komponen multi-terminal (potensiometer, transistor, gerbang logika,
+ * transformator, relai) diuraikan menjadi elemen dua terminal/helper.
+ */
+function toElements(component: CircuitComponent, pins: Pin[], nodeOf: PinNode): NetlistElement[] {
+  const label = component.label;
+  const two = (suffix: string, pinA: Pin, pinB: Pin, extra: Record<string, unknown>) => ({
+    id: suffix ? `${component.id}-${suffix}` : component.id,
+    label,
+    a: nodeOf(pinA),
+    b: nodeOf(pinB),
+    pinA: pinA.key,
+    pinB: pinB.key,
+    ...extra,
+  }) as NetlistElement;
+
+  const byId = (id: string) => pins.find((p) => p.pinId === id)!;
+
   switch (component.type) {
-    case "resistor":
-      return { ...base, kind: "resistor", resistance: component.props.resistance };
-    case "capacitor":
-      return { ...base, kind: "capacitor", ...component.props };
-    case "inductor":
-      return { ...base, kind: "inductor", inductance: component.props.inductance };
-    case "voltageSource":
-      return { ...base, kind: "voltageSource", voltage: component.props.voltage };
-    case "led":
-      return { ...base, kind: "diode", ...component.props };
-    case "diode":
-      return { ...base, kind: "diode", ...component.props, maxCurrent: null };
-    case "switch":
-      return { ...base, kind: "switch", closed: component.props.closed };
     case "ground":
-      return null;
+      return [];
+    case "resistor":
+    case "variableResistor":
+      return [two("", pins[0], pins[1], { kind: "resistor", resistance: component.props.resistance })];
+    case "ammeter":
+      return [two("", pins[0], pins[1], { kind: "resistor", resistance: component.props.resistance })];
+    case "voltmeter":
+      return [two("", pins[0], pins[1], { kind: "resistor", resistance: component.props.internalResistance })];
+    case "lamp":
+    case "buzzer":
+      return [two("", pins[0], pins[1], { kind: "resistor", resistance: component.props.resistance })];
+    case "ldr": {
+      const { darkResistance, illuminatedResistance, lightLevel } = component.props;
+      const t = Math.min(1, Math.max(0, lightLevel / 100));
+      const resistance = Math.exp(
+        Math.log(darkResistance) * (1 - t) + Math.log(illuminatedResistance) * t,
+      );
+      return [two("", pins[0], pins[1], { kind: "resistor", resistance: clampResistance(resistance) })];
+    }
+    case "thermistor": {
+      const { resistanceAt25, temperature, beta } = component.props;
+      const kelvin = temperature + 273.15;
+      const resistance = resistanceAt25 * Math.exp(beta * (1 / kelvin - 1 / 298.15));
+      return [two("", pins[0], pins[1], { kind: "resistor", resistance: clampResistance(resistance) })];
+    }
+    case "fuse":
+      return [two("", pins[0], pins[1], { kind: "fuse", resistance: component.props.resistance, rating: component.props.rating })];
+    case "capacitor":
+      return [two("", pins[0], pins[1], { kind: "capacitor", capacitance: component.props.capacitance, initialVoltage: component.props.initialVoltage })];
+    case "variableCapacitor":
+      return [two("", pins[0], pins[1], { kind: "capacitor", capacitance: component.props.capacitance, initialVoltage: 0 })];
+    case "inductor":
+    case "variableInductor":
+      return [two("", pins[0], pins[1], { kind: "inductor", inductance: component.props.inductance })];
+    case "voltageSource":
+      return [two("", pins[0], pins[1], { kind: "voltageSource", voltage: component.props.voltage })];
+    case "battery":
+      return [
+        two("", pins[0], pins[1], {
+          kind: "voltageSource",
+          voltage: component.props.voltage,
+          internalResistance: component.props.internalResistance,
+        }),
+      ];
+    case "acVoltageSource":
+      return [two("", pins[0], pins[1], { kind: "acVoltageSource", ...component.props })];
+    case "dcCurrentSource":
+      return [two("", pins[0], pins[1], { kind: "currentSource", current: component.props.current })];
+    case "acCurrentSource":
+      return [two("", pins[0], pins[1], { kind: "acCurrentSource", ...component.props })];
+    case "solarCell":
+      return [two("", pins[0], pins[1], { kind: "solarCell", ...component.props })];
+    case "led":
+      return [two("", pins[0], pins[1], { kind: "diode", ...component.props })];
+    case "diode":
+      return [two("", pins[0], pins[1], { kind: "diode", ...component.props, maxCurrent: null })];
+    case "zenerDiode":
+      return [
+        two("", pins[0], pins[1], {
+          kind: "diode",
+          forwardVoltage: component.props.forwardVoltage,
+          onResistance: component.props.onResistance,
+          maxCurrent: null,
+          breakdownVoltage: component.props.breakdownVoltage,
+        }),
+      ];
+    case "photodiode":
+      return [
+        two("", pins[0], pins[1], {
+          kind: "photodiode",
+          forwardVoltage: component.props.forwardVoltage,
+          onResistance: component.props.onResistance,
+          photoCurrent: (component.props.shortCircuitCurrent * component.props.lightLevel) / 100,
+        }),
+      ];
+    case "switch":
+      return [two("", pins[0], pins[1], { kind: "switch", closed: component.props.closed })];
+    case "speaker":
+    case "dcMotor":
+      return [two("", pins[0], pins[1], { kind: "rlLoad", resistance: component.props.resistance, inductance: component.props.inductance })];
+    case "crystal": {
+      const { frequency, capacitance, resistance } = component.props;
+      const inductance = 1 / ((2 * Math.PI * frequency) ** 2 * capacitance);
+      return [two("", pins[0], pins[1], { kind: "crystal", resistance, inductance, capacitance })];
+    }
+    case "potentiometer": {
+      const { totalResistance, position } = component.props;
+      const fraction = Math.min(1, Math.max(0, position / 100));
+      return [
+        two("aw", byId("a"), byId("w"), {
+          kind: "resistor",
+          resistance: clampResistance(totalResistance * fraction),
+        }),
+        two("wb", byId("w"), byId("b"), {
+          kind: "resistor",
+          resistance: clampResistance(totalResistance * (1 - fraction)),
+        }),
+      ];
+    }
+    case "spdtSwitch": {
+      const toNo = component.props.position === "NO";
+      return [
+        two("no", byId("com"), byId("no"), { kind: "switch", closed: toNo }),
+        two("nc", byId("com"), byId("nc"), { kind: "switch", closed: !toNo }),
+      ];
+    }
+    case "relay": {
+      const a1 = byId("a1");
+      const a2 = byId("a2");
+      return [
+        two("coil", a1, a2, { kind: "resistor", resistance: component.props.coilResistance }),
+        two("contact", byId("com"), byId("no"), {
+          kind: "controlledSwitch",
+          controlA: nodeOf(a1),
+          controlB: nodeOf(a2),
+          threshold: component.props.operateVoltage,
+          onResistance: component.props.contactResistance,
+        }),
+      ];
+    }
+    case "bjtNpn":
+      return [
+        two("ce", byId("c"), byId("e"), {
+          kind: "controlledSwitch",
+          controlA: nodeOf(byId("b")),
+          controlB: nodeOf(byId("e")),
+          threshold: component.props.thresholdVoltage,
+          onResistance: component.props.onResistance,
+        }),
+      ];
+    case "bjtPnp":
+      return [
+        two("ce", byId("c"), byId("e"), {
+          kind: "controlledSwitch",
+          controlA: nodeOf(byId("e")),
+          controlB: nodeOf(byId("b")),
+          threshold: component.props.thresholdVoltage,
+          onResistance: component.props.onResistance,
+        }),
+      ];
+    case "mosfetN":
+      return [
+        two("ds", byId("d"), byId("s"), {
+          kind: "controlledSwitch",
+          controlA: nodeOf(byId("g")),
+          controlB: nodeOf(byId("s")),
+          threshold: component.props.thresholdVoltage,
+          onResistance: component.props.onResistance,
+        }),
+      ];
+    case "mosfetP":
+      return [
+        two("ds", byId("d"), byId("s"), {
+          kind: "controlledSwitch",
+          controlA: nodeOf(byId("s")),
+          controlB: nodeOf(byId("g")),
+          threshold: component.props.thresholdVoltage,
+          onResistance: component.props.onResistance,
+        }),
+      ];
+    case "opamp":
+      return [
+        two("", byId("out"), byId("ref"), {
+          kind: "vcvs",
+          controlP: nodeOf(byId("inp")),
+          controlN: nodeOf(byId("inn")),
+          gain: component.props.gain,
+          saturationVoltage: component.props.saturationVoltage,
+        }),
+      ];
+    case "transformer": {
+      const p1 = byId("p1");
+      const p2 = byId("p2");
+      const s1 = byId("s1");
+      const s2 = byId("s2");
+      return [
+        {
+          id: component.id,
+          label,
+          kind: "transformer",
+          a: nodeOf(p1),
+          b: nodeOf(p2),
+          c: nodeOf(s1),
+          d: nodeOf(s2),
+          pinA: p1.key,
+          pinB: p2.key,
+          pinC: s1.key,
+          pinD: s2.key,
+          turnsRatio: component.props.turnsRatio,
+        } as NetlistElement,
+      ];
+    }
+    case "andGate":
+    case "orGate":
+    case "nandGate":
+    case "norGate":
+    case "xorGate":
+    case "notGate":
+    case "bufferGate": {
+      const isNot = component.type === "notGate" || component.type === "bufferGate";
+      const gateProps = component.props;
+      return [
+        two("", byId("out"), byId("ref"), {
+          kind: "logicSource",
+          gate: GATE_KIND_BY_TYPE[component.type],
+          inputs: isNot ? [nodeOf(byId("a"))] : [nodeOf(byId("a")), nodeOf(byId("b"))],
+          outputVoltage: gateProps.outputVoltage,
+          threshold: gateProps.thresholdVoltage,
+        }),
+      ];
+    }
+    default:
+      return [];
   }
 }
 
@@ -37,7 +266,9 @@ export function buildNetlist(components: CircuitComponent[], wires: Wire[]): Net
   for (const key of groundPins) unionFind.union(groundPins[0], key);
 
   // Tanpa Ground: terminal negatif sumber pertama (atau pin pertama) menjadi referensi.
-  const source = pinsByComponent.find(({ component }) => component.type === "voltageSource");
+  const source = pinsByComponent.find(({ component }) =>
+    ["voltageSource", "acVoltageSource", "battery"].includes(component.type),
+  );
   const referencePin = groundPins[0] ?? source?.pins[1].key ?? pinsByComponent[0]?.pins[0].key;
 
   const nodes: CircuitNode[] = [];
@@ -62,11 +293,12 @@ export function buildNetlist(components: CircuitComponent[], wires: Wire[]): Net
     }
   }
 
+  const nodeOf: PinNode = (pin) => pinNode[pin.key];
+
   const elements: NetlistElement[] = [];
   for (const { component, pins } of pinsByComponent) {
-    if (pins.length < 2) continue;
-    const element = toElement(component, pinNode[pins[0].key], pinNode[pins[1].key]);
-    if (element) elements.push(element);
+    if (pins.length < 1) continue;
+    elements.push(...toElements(component, pins, nodeOf));
   }
 
   return { nodes, elements, pinNode, hasGround: groundPins.length > 0 };

@@ -80,21 +80,63 @@ function Reading({ label, value }: { label: string; value: string }) {
   );
 }
 
+function SelectField({
+  label,
+  value,
+  options,
+  onChange,
+}: {
+  label: string;
+  value: string;
+  options: readonly { value: string; label: string }[];
+  onChange: (value: string) => void;
+}) {
+  return (
+    <div className="space-y-1">
+      <label className="block text-xs text-zinc-600" htmlFor={`select-${label}`}>
+        {label}
+      </label>
+      <select
+        id={`select-${label}`}
+        className="w-full border border-zinc-300 bg-white px-2 py-1 text-sm outline-none focus:border-orange-700"
+        value={value}
+        onChange={(e) => onChange(e.target.value)}
+      >
+        {options.map((option) => (
+          <option key={option.value} value={option.value}>
+            {option.label}
+          </option>
+        ))}
+      </select>
+    </div>
+  );
+}
+
 function ComponentFields<K extends ComponentType>({ type, id, props }: { type: K; id: string; props: ComponentPropsMap[K] }) {
   return (
     <>
-      {CATALOG[type].fields.map((field) => (
-        <NumberField
-          key={`${id}-${field.key}`}
-          label={field.label}
-          unit={field.unit}
-          min={field.min}
-          max={field.max}
-          scale={field.scale}
-          value={props[field.key] as number}
-          onChange={(v) => circuitActions.updateProps<K>(id, { [field.key]: v } as Partial<ComponentPropsMap[K]>)}
-        />
-      ))}
+      {CATALOG[type].fields.map((field) =>
+        field.kind === "select" ? (
+          <SelectField
+            key={`${id}-${field.key}`}
+            label={field.label}
+            value={props[field.key] as string}
+            options={field.options ?? []}
+            onChange={(v) => circuitActions.updateProps<K>(id, { [field.key]: v } as Partial<ComponentPropsMap[K]>)}
+          />
+        ) : (
+          <NumberField
+            key={`${id}-${field.key}`}
+            label={field.label}
+            unit={field.unit}
+            min={field.min}
+            max={field.max}
+            scale={field.scale}
+            value={props[field.key] as number}
+            onChange={(v) => circuitActions.updateProps<K>(id, { [field.key]: v } as Partial<ComponentPropsMap[K]>)}
+          />
+        ),
+      )}
     </>
   );
 }
@@ -102,7 +144,20 @@ function ComponentFields<K extends ComponentType>({ type, id, props }: { type: K
 function ComponentPanel({ component }: { component: CircuitComponent }) {
   const { readings, warnings } = useSimulationState();
   const reading = readings[component.id];
-  const isSource = component.type === "voltageSource";
+  const isSource = [
+    "voltageSource",
+    "acVoltageSource",
+    "battery",
+    "solarCell",
+    "opamp",
+    "andGate",
+    "orGate",
+    "nandGate",
+    "norGate",
+    "xorGate",
+    "notGate",
+    "bufferGate",
+  ].includes(component.type);
   const sign = isSource ? -1 : 1;
 
   return (
@@ -124,6 +179,9 @@ function ComponentPanel({ component }: { component: CircuitComponent }) {
               label="Kondisi"
               value={reading.overCurrent ? "Berbahaya" : reading.current > 1e-4 ? "Menyala" : "Padam"}
             />
+          )}
+          {component.type === "fuse" && (
+            <Reading label="Kondisi" value={reading.blown ? "Putus" : "Utuh"} />
           )}
         </div>
       )}

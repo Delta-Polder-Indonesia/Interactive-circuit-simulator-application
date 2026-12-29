@@ -1,9 +1,20 @@
-import type { ComponentReading, DiodeStates, Netlist, NetlistElement, ReactiveState, StepResult } from "../types";
+import type {
+  ComponentReading,
+  LogicGateKind,
+  Netlist,
+  NetlistElement,
+  ReactiveState,
+  StepResult,
+  SwitchStates,
+  WaveformKind,
+} from "../types";
 import { solveLinearSystem } from "./linearSolver";
 import {
   capacitorCompanion,
+  crystalCompanion,
   inductorCompanion,
   previousCapacitorVoltage,
+  rlLoadCompanion,
   type CompanionModel,
 } from "./transientModel";
 
@@ -12,31 +23,134 @@ const GMIN = 1e-9;
 const DIODE_OFF_CONDUCTANCE = 1e-9;
 const SWITCH_ON_RESISTANCE = 1e-3;
 const CURRENT_NOISE_FLOOR = 5e-8;
-const MAX_DIODE_ITERATIONS = 40;
+const MAX_ITERATIONS = 60;
+
+type BranchKind = "voltageSource" | "acVoltageSource" | "vcvs" | "logicSource" | "transformer";
+type CompanionElement = Exclude<NetlistElement, { kind: BranchKind }>;
+
+function isBranchElement(element: NetlistElement): element is Extract<NetlistElement, { kind: BranchKind }> {
+  return (
+    element.kind === "voltageSource" ||
+    element.kind === "acVoltageSource" ||
+    element.kind === "vcvs" ||
+    element.kind === "logicSource" ||
+    element.kind === "transformer"
+  );
+}
+
+/** Nilai sesaat bentuk gelombang pada waktu t (detik). */
+export function waveformValue(
+  kind: WaveformKind,
+  amplitude: number,
+  frequency: number,
+  offset: number,
+  time: number,
+): number {
+  const phase = 2 * Math.PI * frequency * time;
+  switch (kind) {
+    case "square":
+      return offset + amplitude * (Math.sin(phase) >= 0 ? 1 : -1);
+    case "triangle":
+      return offset + amplitude * (2 / Math.PI) * Math.asin(Math.sin(phase));
+    default:
+      return offset + amplitude * Math.sin(phase);
+  }
+}
+
+/** Evaluasi fungsi logika dari level boolean input. */
+export function evaluateLogic(gate: LogicGateKind, inputs: boolean[]): boolean {
+  switch (gate) {
+    case "and":
+      return inputs.every(Boolean);
+    case "or":
+      return inputs.some(Boolean);
+    case "nand":
+      return !inputs.every(Boolean);
+    case "nor":
+      return !inputs.some(Boolean);
+    case "xor":
+      return inputs.filter(Boolean).length % 2 === 1;
+    case "not":
+      return !inputs[0];
+    case "buffer":
+      return Boolean(inputs[0]);
+  }
+}
 
 /** Model linear setiap elemen non-sumber untuk satu langkah waktu. */
 function companionOf(
-  element: Exclude<NetlistElement, { kind: "voltageSource" }>,
+  element: CompanionElement,
   state: ReactiveState,
-  diodes: DiodeStates,
+  switches: SwitchStates,
   dt: number,
+  time: number,
 ): CompanionModel {
   switch (element.kind) {
     case "resistor":
       return { conductance: 1 / element.resistance, currentSource: 0 };
+    case "currentSource":
+      return { conductance: 0, currentSource: element.current };
+    case "acCurrentSource":
+      return {
+        conductance: 0,
+        currentSource: waveformValue(element.waveform, element.amplitude, element.frequency, element.offset, time),
+      };
     case "switch":
       return { conductance: element.closed ? 1 / SWITCH_ON_RESISTANCE : 0, currentSource: 0 };
+    case "controlledSwitch":
+      return {
+        conductance: switches.controlled[element.id] ? 1 / element.onResistance : 0,
+        currentSource: 0,
+      };
+    case "fuse":
+      return switches.fuses[element.id]
+        ? { conductance: 0, currentSource: 0 }
+        : { conductance: 1 / element.resistance, currentSource: 0 };
     case "capacitor":
       return capacitorCompanion(element.capacitance, previousCapacitorVoltage(element, state), dt);
     case "inductor":
       return inductorCompanion(element.inductance, state.inductorCurrent[element.id] ?? 0, dt);
-    case "diode":
-      return diodes[element.id]
+    case "rlLoad":
+      return rlLoadCompanion(element.resistance, element.inductance, state.inductorCurrent[element.id] ?? 0, dt);
+    case "crystal":
+      return crystalCompanion(
+        element.resistance,
+        element.inductance,
+        element.capacitance,
+        state.inductorCurrent[element.id] ?? 0,
+        state.capacitorVoltage[element.id] ?? 0,
+        dt,
+      );
+    case "diode": {
+      const diodeState = switches.diodes[element.id] ?? 0;
+      if (diodeState === 1) {
+        return {
+          conductance: 1 / element.onResistance,
+          currentSource: -element.forwardVoltage / element.onResistance,
+        };
+      }
+      if (diodeState === 2 && element.breakdownVoltage != null) {
+        return {
+          conductance: 1 / element.onResistance,
+          currentSource: element.breakdownVoltage / element.onResistance,
+        };
+      }
+      return { conductance: DIODE_OFF_CONDUCTANCE, currentSource: 0 };
+    }
+    case "photodiode": {
+      const on = (switches.diodes[element.id] ?? 0) === 1;
+      return on
         ? {
             conductance: 1 / element.onResistance,
-            currentSource: -element.forwardVoltage / element.onResistance,
+            currentSource: -element.forwardVoltage / element.onResistance - element.photoCurrent,
           }
-        : { conductance: DIODE_OFF_CONDUCTANCE, currentSource: 0 };
+        : { conductance: DIODE_OFF_CONDUCTANCE, currentSource: -element.photoCurrent };
+    }
+    case "solarCell": {
+      const conductance = 1 / Math.max(element.seriesResistance, 1e-9);
+      const openCircuit = (element.openCircuitVoltage * Math.min(100, Math.max(0, element.lightLevel))) / 100;
+      return { conductance, currentSource: -openCircuit * conductance };
+    }
   }
 }
 
@@ -56,6 +170,7 @@ function stampCurrent(rhs: number[], a: number, b: number, current: number): voi
   if (b > 0) rhs[b - 1] += current;
 }
 
+/** Sumber tegangan: cabang dengan arus tak diketahui pada baris `row`. */
 function stampVoltageSource(G: number[][], rhs: number[], row: number, a: number, b: number, voltage: number): void {
   if (a > 0) {
     G[a - 1][row] += 1;
@@ -68,73 +183,252 @@ function stampVoltageSource(G: number[][], rhs: number[], row: number, a: number
   rhs[row] = voltage;
 }
 
-/** Menyusun dan menyelesaikan G*x = I; status dioda diiterasi sampai konsisten. */
+/** Sumber tegangan terkendali (op-amp linear): V(a,b) = gain × (V(cp) − V(cn)). */
+function stampVCVSLinear(
+  G: number[][],
+  row: number,
+  a: number,
+  b: number,
+  controlP: number,
+  controlN: number,
+  gain: number,
+): void {
+  if (a > 0) {
+    G[a - 1][row] += 1;
+    G[row][a - 1] += 1;
+  }
+  if (b > 0) {
+    G[b - 1][row] -= 1;
+    G[row][b - 1] -= 1;
+  }
+  if (controlP > 0) G[row][controlP - 1] -= gain;
+  if (controlN > 0) G[row][controlN - 1] += gain;
+}
+
+/**
+ * Transformator ideal dengan dua arus cabang Ip (primer) dan Is (sekunder),
+ * keduanya terdefinisi masuk ke terminal bertanda titik (a dan c):
+ * persamaan arus Ip + n·Is = 0 pada rowP, dan Vs − n·Vp = 0 pada rowS.
+ */
+function stampTransformer(
+  G: number[][],
+  rowP: number,
+  rowS: number,
+  a: number,
+  b: number,
+  c: number,
+  d: number,
+  turnsRatio: number,
+): void {
+  if (a > 0) G[a - 1][rowP] += 1;
+  if (b > 0) G[b - 1][rowP] -= 1;
+  if (c > 0) G[c - 1][rowS] += 1;
+  if (d > 0) G[d - 1][rowS] -= 1;
+  G[rowP][rowP] += 1;
+  G[rowP][rowS] += turnsRatio;
+  if (c > 0) G[rowS][c - 1] += 1;
+  if (d > 0) G[rowS][d - 1] -= 1;
+  if (a > 0) G[rowS][a - 1] -= turnsRatio;
+  if (b > 0) G[rowS][b - 1] += turnsRatio;
+}
+
+/** Menyusun dan menyelesaikan G·x = I; keadaan komponen diiterasi sampai konsisten. */
 export function solveStep(
   netlist: Netlist,
   state: ReactiveState,
-  initialDiodes: DiodeStates,
+  initialSwitches: SwitchStates,
   dt: number,
+  time: number,
 ): StepResult {
   const nodeUnknowns = Math.max(0, netlist.nodes.length - 1);
-  const sources = netlist.elements.filter((e) => e.kind === "voltageSource");
-  const size = nodeUnknowns + sources.length;
-  const diodes: DiodeStates = { ...initialDiodes };
+  const branchElements = netlist.elements.filter(isBranchElement);
 
-  for (let iteration = 0; ; iteration++) {
+  const rowOf = new Map<string, number>();
+  const secondaryRowOf = new Map<string, number>();
+  let nextRow = nodeUnknowns;
+  for (const element of branchElements) {
+    rowOf.set(element.id, nextRow++);
+    if (element.kind === "transformer") secondaryRowOf.set(element.id, nextRow++);
+  }
+  const size = nextRow;
+
+  const diodes = { ...initialSwitches.diodes };
+  const controlled = { ...initialSwitches.controlled };
+  const fuses = { ...initialSwitches.fuses };
+  const logicValue: Record<string, number> = {};
+  const vcvsSat: Record<string, -1 | 0 | 1> = {};
+
+  let solution: number[] = [];
+  let nodeVoltages: number[] = [0];
+  let converged = false;
+  const across = (e: NetlistElement) => nodeVoltages[e.a] - nodeVoltages[e.b];
+
+  for (let iteration = 0; iteration <= MAX_ITERATIONS; iteration++) {
     const G = Array.from({ length: size }, () => new Array<number>(size).fill(0));
     const rhs = new Array<number>(size).fill(0);
     for (let i = 0; i < nodeUnknowns; i++) G[i][i] = GMIN;
 
-    let sourceIndex = 0;
     for (const element of netlist.elements) {
-      if (element.kind === "voltageSource") {
-        stampVoltageSource(G, rhs, nodeUnknowns + sourceIndex++, element.a, element.b, element.voltage);
+      if (isBranchElement(element)) {
+        const row = rowOf.get(element.id)!;
+        switch (element.kind) {
+          case "voltageSource": {
+            stampVoltageSource(G, rhs, row, element.a, element.b, element.voltage);
+            if (element.internalResistance) G[row][row] += -element.internalResistance;
+            break;
+          }
+          case "acVoltageSource":
+            stampVoltageSource(
+              G,
+              rhs,
+              row,
+              element.a,
+              element.b,
+              waveformValue(element.waveform, element.amplitude, element.frequency, element.offset, time),
+            );
+            break;
+          case "vcvs": {
+            const saturation = vcvsSat[element.id] ?? 0;
+            if (saturation !== 0) {
+              stampVoltageSource(G, rhs, row, element.a, element.b, saturation * element.saturationVoltage);
+            } else {
+              stampVCVSLinear(G, row, element.a, element.b, element.controlP, element.controlN, element.gain);
+            }
+            break;
+          }
+          case "logicSource":
+            stampVoltageSource(G, rhs, row, element.a, element.b, logicValue[element.id] ?? 0);
+            break;
+          case "transformer":
+            stampTransformer(
+              G,
+              row,
+              secondaryRowOf.get(element.id)!,
+              element.a,
+              element.b,
+              element.c,
+              element.d,
+              element.turnsRatio,
+            );
+            break;
+        }
         continue;
       }
-      const model = companionOf(element, state, diodes, dt);
+      const model = companionOf(element, state, { diodes, controlled, fuses }, dt, time);
       stampConductance(G, element.a, element.b, model.conductance);
       stampCurrent(rhs, element.a, element.b, model.currentSource);
     }
 
     const result = solveLinearSystem(G, rhs);
     if (!result.ok) return result;
+    solution = result.solution;
+    nodeVoltages = [0, ...solution.slice(0, nodeUnknowns)];
 
-    const nodeVoltages = [0, ...result.solution.slice(0, nodeUnknowns)];
-    const across = (e: NetlistElement) => nodeVoltages[e.a] - nodeVoltages[e.b];
+    // --- Keadaan yang diinginkan berdasarkan solusi iterasi ini ---
+    const diodeFlips: Array<{ id: string; desired: number }> = [];
+    const controlledFlips: Array<{ id: string; desired: boolean }> = [];
+    const logicUpdates: Array<{ id: string; value: number }> = [];
+    const vcvsUpdates: Array<{ id: string; saturation: -1 | 0 | 1 }> = [];
+    const fuseBlows: string[] = [];
 
-    const inconsistent = netlist.elements.filter(
-      (e) => e.kind === "diode" && across(e) > e.forwardVoltage !== Boolean(diodes[e.id]),
-    );
-    if (inconsistent.length > 0 && iteration < MAX_DIODE_ITERATIONS) {
-      // Setelah beberapa iterasi, balik satu per satu untuk mencegah osilasi.
-      const flips = iteration < 6 ? inconsistent : inconsistent.slice(0, 1);
-      for (const e of flips) diodes[e.id] = !diodes[e.id];
+    for (const element of netlist.elements) {
+      if (element.kind === "diode" || element.kind === "photodiode") {
+        const v = across(element);
+        let desired = 0;
+        if (element.kind === "diode" && element.breakdownVoltage != null && v < -element.breakdownVoltage) {
+          desired = 2;
+        } else if (v > element.forwardVoltage) {
+          desired = 1;
+        }
+        if (desired !== (diodes[element.id] ?? 0)) diodeFlips.push({ id: element.id, desired });
+      } else if (element.kind === "controlledSwitch") {
+        const desired =
+          nodeVoltages[element.controlA] - nodeVoltages[element.controlB] >= element.threshold - 1e-9;
+        if (desired !== Boolean(controlled[element.id])) controlledFlips.push({ id: element.id, desired });
+      } else if (element.kind === "logicSource") {
+        const levels = element.inputs.map((node) => nodeVoltages[node] > element.threshold);
+        const desiredValue = evaluateLogic(element.gate, levels) ? element.outputVoltage : 0;
+        if (desiredValue !== (logicValue[element.id] ?? 0)) {
+          logicUpdates.push({ id: element.id, value: desiredValue });
+        }
+      } else if (element.kind === "vcvs") {
+        const raw = element.gain * (nodeVoltages[element.controlP] - nodeVoltages[element.controlN]);
+        const desiredSat: -1 | 0 | 1 =
+          raw > element.saturationVoltage ? 1 : raw < -element.saturationVoltage ? -1 : 0;
+        if (desiredSat !== (vcvsSat[element.id] ?? 0)) vcvsUpdates.push({ id: element.id, saturation: desiredSat });
+      } else if (element.kind === "fuse") {
+        if (!fuses[element.id] && Math.abs(across(element) / element.resistance) > element.rating) {
+          fuseBlows.push(element.id);
+        }
+      }
+    }
+
+    const pending =
+      diodeFlips.length + controlledFlips.length + logicUpdates.length + vcvsUpdates.length + fuseBlows.length;
+    if (pending === 0) {
+      converged = true;
+      break;
+    }
+    if (iteration >= MAX_ITERATIONS) break;
+
+    // Setelah beberapa iterasi, balik dioda/saklar terkendali satu per satu untuk mencegah osilasi.
+    const flipLimit = iteration < 6 ? Number.POSITIVE_INFINITY : 1;
+    for (const flip of diodeFlips.slice(0, flipLimit)) diodes[flip.id] = flip.desired;
+    for (const flip of controlledFlips.slice(0, flipLimit)) controlled[flip.id] = flip.desired;
+    for (const update of logicUpdates) logicValue[update.id] = update.value;
+    for (const update of vcvsUpdates) vcvsSat[update.id] = update.saturation;
+    for (const id of fuseBlows) fuses[id] = true;
+  }
+
+  const readings: Record<string, ComponentReading> = {};
+  for (const element of netlist.elements) {
+    const voltage = across(element);
+    let current: number;
+    let extra: Partial<ComponentReading> = {};
+
+    if (element.kind === "transformer") {
+      const primaryCurrent = solution[rowOf.get(element.id)!] ?? 0;
+      const secondaryCurrent = solution[secondaryRowOf.get(element.id)!] ?? 0;
+      readings[element.id] = {
+        voltage,
+        current: Math.abs(primaryCurrent) < CURRENT_NOISE_FLOOR ? 0 : primaryCurrent,
+        power: voltage * primaryCurrent,
+        overCurrent: false,
+        pinCurrents: {
+          [element.pinA]: primaryCurrent,
+          [element.pinB]: -primaryCurrent,
+          [element.pinC]: secondaryCurrent,
+          [element.pinD]: -secondaryCurrent,
+        },
+      };
       continue;
     }
 
-    const readings: Record<string, ComponentReading> = {};
-    let next = nodeUnknowns;
-    for (const element of netlist.elements) {
-      const voltage = across(element);
-      let current: number;
-      if (element.kind === "voltageSource") {
-        current = result.solution[next++];
-      } else {
-        const model = companionOf(element, state, diodes, dt);
-        current = model.conductance * voltage + model.currentSource;
-      }
-      if (Math.abs(current) < CURRENT_NOISE_FLOOR) current = 0;
-      // Saklar tertutup dianggap ideal: tegangan sisa dari resistansi 1 mΩ tidak ditampilkan.
-      const shownVoltage =
-        element.kind === "switch" && element.closed && Math.abs(voltage) < 0.01 ? 0 : voltage;
-      readings[element.id] = {
-        voltage: shownVoltage,
-        current,
-        power: shownVoltage * current,
-        overCurrent: element.kind === "diode" && element.maxCurrent !== null && current > element.maxCurrent,
-      };
+    if (isBranchElement(element)) {
+      current = solution[rowOf.get(element.id)!] ?? 0;
+    } else {
+      const model = companionOf(element, state, { diodes, controlled, fuses }, dt, time);
+      current = model.conductance * voltage + model.currentSource;
     }
-
-    return { ok: true, nodeVoltages, readings, diodeStates: diodes, converged: inconsistent.length === 0 };
+    if (Math.abs(current) < CURRENT_NOISE_FLOOR) current = 0;
+    // Saklar ideal dianggap ideal: tegangan sisa dari resistansi 1 mΩ tidak ditampilkan.
+    const shownVoltage =
+      element.kind === "switch" && element.closed && Math.abs(voltage) < 0.01 ? 0 : voltage;
+    if (element.kind === "fuse") extra = { blown: Boolean(fuses[element.id]) };
+    readings[element.id] = {
+      voltage: shownVoltage,
+      current,
+      power: shownVoltage * current,
+      overCurrent: element.kind === "diode" && element.maxCurrent !== null && current > element.maxCurrent,
+      ...extra,
+    };
   }
+
+  return {
+    ok: true,
+    nodeVoltages,
+    readings,
+    switchStates: { diodes, controlled, fuses },
+    converged,
+  };
 }

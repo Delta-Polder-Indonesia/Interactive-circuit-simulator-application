@@ -59,3 +59,17 @@ node scripts/verify-git-identity.mjs # pemeriksaan lokal sebelum push
 ```
 
 Jika ada satu saja commit yang tidak cocok, **hentikan proses** — jangan commit/push. Push hanya ke branch pekerjaan, bukan langsung ke `main`, dan jangan force push tanpa izin eksplisit.
+
+## Komponen yang tersedia
+
+Palet komponen dikelompokkan sebagai berikut (44 jenis):
+
+- **Sumber & Daya** — Sumber DC, Sumber AC (sinus/kotak/segitiga), Baterai (dengan resistansi internal), Sumber Arus DC, Sumber Arus AC, Sel Surya, Ground
+- **Pasif** — Resistor, Resistor Variabel, Potensiometer, Kapasitor, Kapasitor Variabel, Induktor, Induktor Variabel, Kristal, Transformator
+- **Aktif & Semikonduktor** — Dioda, Dioda Zener, LED, Fotodioda, Transistor NPN, Transistor PNP, MOSFET-N, MOSFET-P, Op-Amp
+- **Saklar & Relai** — Saklar, Saklar SPDT, Relai, Sekering
+- **Sensor & Pengukur** — LDR (Fotoresistor), Termistor NTC, Amperemeter, Voltmeter
+- **Beban & Output** — Lampu Pijar, Buzzer, Speaker, Motor DC
+- **Logika Digital** — Gerbang AND, OR, NAND, NOR, XOR, NOT, Buffer
+
+Transistor, relai, op-amp, dan gerbang logika memakai model ideal yang disederhanakan (saklar terkendali untuk transistor/relai, VCVS untuk op-amp, sumber tegangan logika untuk gerbang) — lihat deskripsi tiap komponen di palet/inspector. Sekering putus otomatis bila arus melebihi rating (tekan **Reset** untuk mengganti).

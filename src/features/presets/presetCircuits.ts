@@ -145,4 +145,48 @@ export const PRESETS: readonly PresetCircuit[] = [
       return b.circuit();
     },
   },
+  {
+    id: "ac-rc",
+    name: "Sumber AC + RC",
+    lesson:
+      "Tekan Play lalu amati osiloskop: tegangan C1 mengejar sumber AC dengan tau = R × C = 0,22 s pada f = 1 Hz. Ubah frekuensi/amplitudo VAC1 di Inspector.",
+    probe: { kind: "component", id: "acrc-C1" },
+    build() {
+      const b = builder("acrc");
+      b.add("acVoltageSource", "VAC1", 0, 0, 90, { amplitude: 5, frequency: 1 });
+      b.add("resistor", "R1", 10, -3, 90, { resistance: 1000 });
+      b.add("capacitor", "C1", 10, 3, 90, { capacitance: 220e-6 });
+      b.add("ground", "GND1", 0, 6);
+      b.wire("VAC1.a", "R1.a", "vh");
+      b.wire("R1.b", "C1.a");
+      b.wire("VAC1.b", "GND1.g");
+      b.wire("GND1.g", "C1.b");
+      return b.circuit();
+    },
+  },
+  {
+    id: "mosfet",
+    name: "MOSFET sebagai Saklar",
+    lesson:
+      "Q1 menghantar bila tegangan gate V2 melebihi ambang (~2 V) sehingga LED menyala. Turunkan V2 ke 0 V untuk mematikan. Gate tidak menarik arus.",
+    probe: { kind: "component", id: "mosfet-Q1" },
+    build() {
+      const b = builder("mosfet");
+      b.add("voltageSource", "V1", 0, 0, 90, { voltage: 5 });
+      b.add("resistor", "R1", 12, -5, 0, { resistance: 470 });
+      b.add("led", "LED1", 17, 3, 90);
+      b.add("mosfetN", "Q1", 20, 3, 0, { thresholdVoltage: 2, onResistance: 10 });
+      b.add("voltageSource", "V2", 20, -6, 90, { voltage: 5 });
+      b.add("ground", "GND1", 0, 6);
+      b.add("ground", "GND2", 20, 8);
+      b.wire("V1.a", "R1.a", "vh");
+      b.wire("R1.b", "LED1.a");
+      b.wire("LED1.k", "Q1.d", "vh");
+      b.wire("Q1.s", "GND2.g");
+      b.wire("Q1.g", "V2.a", "vh");
+      b.wire("V1.b", "GND1.g");
+      b.wire("V2.b", "GND2.g");
+      return b.circuit();
+    },
+  },
 ];
