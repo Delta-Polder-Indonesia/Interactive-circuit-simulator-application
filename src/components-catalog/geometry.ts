@@ -52,6 +52,8 @@ export function getBounds(component: CircuitComponent): Bounds {
     component.type === "relay" ||
     component.type === "optocoupler" ||
     component.type === "triode" ||
+    component.type.startsWith("jfet") ||
+    component.type.startsWith("igbt") ||
     component.type.endsWith("Gate") ||
     component.type.endsWith("FlipFlop") ||
     component.type === "bufferGate";
