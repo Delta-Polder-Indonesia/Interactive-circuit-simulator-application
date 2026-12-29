@@ -86,6 +86,10 @@ export interface ComponentPropsMap {
   variableInductor: { inductance: number };
   crystal: { frequency: number; capacitance: number; resistance: number };
   transformer: { turnsRatio: number };
+  transformerAirCore: TransformerProps;
+  transformerFerrite: TransformerProps;
+  transformerToroidal: TransformerProps;
+  autotransformer: TransformerProps;
   zenerDiode: { forwardVoltage: number; onResistance: number; breakdownVoltage: number };
   photodiode: { forwardVoltage: number; onResistance: number; shortCircuitCurrent: number; lightLevel: number };
   bjtNpn: { thresholdVoltage: number; onResistance: number };
