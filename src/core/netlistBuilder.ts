@@ -10,6 +10,7 @@ import {
   TAP_CHAIN_TYPES,
   THERMISTOR_VARIANT_TYPES,
   TRANSFORMER_VARIANT_TYPES,
+  AUTOTRANSFORMER_TYPES,
   VARIABLE_CAPACITOR_VARIANT_TYPES,
 } from "../components-catalog/variants-passive";
 import {
@@ -140,6 +141,25 @@ function toElements(component: CircuitComponent, pins: Pin[], nodeOf: PinNode): 
   if (RL_VARIANT_TYPES.has(component.type)) {
     const p = component.props as { resistance: number; inductance: number };
     return [two("", pins[0], pins[1], { kind: "rlLoad", resistance: p.resistance, inductance: p.inductance })];
+  }
+  if (AUTOTRANSFORMER_TYPES.has(component.type)) {
+    const p1 = byId("p1");
+    const common = byId("common");
+    const tap = byId("tap");
+    return [{
+      id: component.id,
+      label,
+      kind: "transformer",
+      a: nodeOf(p1),
+      b: nodeOf(common),
+      c: nodeOf(tap),
+      d: nodeOf(common),
+      pinA: p1.key,
+      pinB: common.key,
+      pinC: tap.key,
+      pinD: common.key,
+      turnsRatio: (component.props as { turnsRatio: number }).turnsRatio,
+    } as NetlistElement];
   }
   if (TRANSFORMER_VARIANT_TYPES.has(component.type)) {
     const p1 = byId("p1");
