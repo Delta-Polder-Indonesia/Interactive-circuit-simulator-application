@@ -9,7 +9,9 @@ export type Rotation = 0 | 90 | 180 | 270;
 
 export type WaveformKind = "sine" | "square" | "triangle";
 
-export type LogicGateKind = "and" | "or" | "nand" | "nor" | "xor" | "not" | "buffer";
+export type LogicGateKind = "and" | "or" | "nand" | "nor" | "xor" | "xnor" | "not" | "buffer";
+
+export type FlipFlopKind = "d" | "jk" | "sr" | "t";
 
 export interface LogicGateProps {
   outputVoltage: number;
@@ -59,8 +61,20 @@ export interface ComponentPropsMap {
   nandGate: LogicGateProps;
   norGate: LogicGateProps;
   xorGate: LogicGateProps;
+  xnorGate: LogicGateProps;
   notGate: LogicGateProps;
   bufferGate: LogicGateProps;
+  dFlipFlop: LogicGateProps;
+  jkFlipFlop: LogicGateProps;
+  srFlipFlop: LogicGateProps;
+  tFlipFlop: LogicGateProps;
+  optocoupler: {
+    ledForwardVoltage: number;
+    ledOnResistance: number;
+    onResistance: number;
+    maxLedCurrent: number;
+  };
+  triode: { thresholdVoltage: number; onResistance: number };
 }
 
 export type ComponentType = keyof ComponentPropsMap;
@@ -187,6 +201,21 @@ export type NetlistElement =
       pinC: string;
       pinD: string;
       turnsRatio: number;
+    })
+  | (TwoTerminal & {
+      kind: "flipFlop";
+      /** Node keluaran kedua (Q̅); d = node referensi yang sama dengan b. */
+      c: number;
+      d: number;
+      pinC: string;
+      pinD: string;
+      ffKind: FlipFlopKind;
+      /** Node input data (JK: [J,K]; SR: [S,R]; D/T: satu input). */
+      inputs: number[];
+      /** Node clock, null untuk latch SR (level-sensitive). */
+      clock: number | null;
+      outputVoltage: number;
+      threshold: number;
     });
 
 export interface Netlist {

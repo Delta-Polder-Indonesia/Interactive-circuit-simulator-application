@@ -49,7 +49,10 @@ export function getBounds(component: CircuitComponent): Bounds {
     component.type === "transformer" ||
     component.type === "opamp" ||
     component.type === "relay" ||
+    component.type === "optocoupler" ||
+    component.type === "triode" ||
     component.type.endsWith("Gate") ||
+    component.type.endsWith("FlipFlop") ||
     component.type === "bufferGate";
   const baseHalfW = wide ? 46 : 34;
   const baseHalfH = wide ? 28 : 20;

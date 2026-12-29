@@ -224,10 +224,11 @@ export const opamp: ComponentDefinition<"opamp"> = {
   ],
   summary: (p) => `A ${formatSI(p.gain, "×")}`,
   draw: (ctx, _props, style) => {
-    line(ctx, [[-40, -20], [-16, -20]], style.leadA);
-    line(ctx, [[-16, -20], [-16, -18]], style.leadA);
-    line(ctx, [[-40, 20], [-16, 20]], style.leadB);
-    line(ctx, [[-16, 20], [-16, 18]], style.leadB);
+    // Standar IEC: input inverting (−) di atas, non-inverting (+) di bawah.
+    line(ctx, [[-40, -20], [-16, -20]], style.leadB);
+    line(ctx, [[-16, -20], [-16, -18]], style.leadB);
+    line(ctx, [[-40, 20], [-16, 20]], style.leadA);
+    line(ctx, [[-16, 20], [-16, 18]], style.leadA);
     line(ctx, [[16, 0], [40, 0]], style.leadA);
     line(ctx, [[0, 18], [0, 40]], style.ink);
     ctx.beginPath();
@@ -239,7 +240,128 @@ export const opamp: ComponentDefinition<"opamp"> = {
     ctx.fill();
     ctx.strokeStyle = style.ink;
     ctx.stroke();
-    symbolText(ctx, "+", -8, -9, 14, style.ink);
-    symbolText(ctx, "−", -8, 10, 14, style.ink);
+    symbolText(ctx, "−", -8, -9, 14, style.ink);
+    symbolText(ctx, "+", -8, 10, 14, style.ink);
+  },
+};
+
+export const optocoupler: ComponentDefinition<"optocoupler"> = {
+  type: "optocoupler",
+  name: "Optocoupler",
+  category: "Aktif & Semikonduktor",
+  prefix: "OC",
+  description:
+    "LED (kiri) mengendalikan transistor NPN (kanan) lewat cahaya tanpa sambungan listrik; sisi C-E aktif bila LED menyala. Pembacaan komponen = sisi LED",
+  pins: [
+    { id: "anode", name: "LED Anoda (+)", offset: { x: -2, y: -1 } },
+    { id: "cathode", name: "LED Katoda (−)", offset: { x: -2, y: 1 } },
+    { id: "collector", name: "Kolektor", offset: { x: 2, y: -1 } },
+    { id: "emitter", name: "Emitor", offset: { x: 2, y: 1 } },
+  ],
+  defaultProps: { ledForwardVoltage: 1.2, ledOnResistance: 10, onResistance: 100, maxLedCurrent: 0.05 },
+  defaultRotation: 0,
+  fields: [
+    { key: "ledForwardVoltage", label: "Tegangan maju LED (Vf)", unit: "V", min: 0.5, max: 3, scale: "linear" },
+    { key: "ledOnResistance", label: "Resistansi LED saat aktif", unit: "Ω", min: 0.1, max: 1000, scale: "log" },
+    { key: "maxLedCurrent", label: "Batas arus LED", unit: "A", min: 1e-4, max: 1, scale: "log" },
+    { key: "onResistance", label: "Resistansi C-E saat aktif", unit: "Ω", min: 0.1, max: 1e5, scale: "log" },
+  ],
+  summary: (p) => `Vf ${formatSI(p.ledForwardVoltage, "V")}`,
+  draw: (ctx, _props, style, reading) => {
+    const ledOn = (reading?.current ?? 0) > 1e-4;
+    // Badan kotak.
+    ctx.beginPath();
+    ctx.rect(-24, -26, 48, 52);
+    ctx.fillStyle = style.paper;
+    ctx.fill();
+    ctx.strokeStyle = style.ink;
+    ctx.stroke();
+    // LED vertikal di kiri: segitiga menunjuk ke bawah ke bar katoda.
+    line(ctx, [[-40, -20], [-13, -20], [-13, -6]], style.leadA);
+    line(ctx, [[-40, 20], [-13, 20], [-13, 5]], style.leadB);
+    ctx.beginPath();
+    ctx.moveTo(-20, -6);
+    ctx.lineTo(-6, -6);
+    ctx.lineTo(-13, 3);
+    ctx.closePath();
+    if (ledOn) {
+      ctx.fillStyle = "rgba(251, 191, 36, 0.4)";
+      ctx.fill();
+    }
+    ctx.strokeStyle = ledOn ? "#d97706" : style.ink;
+    ctx.stroke();
+    line(ctx, [[-20, 5], [-6, 5]], ledOn ? "#d97706" : style.ink);
+    // Panah cahaya dari LED ke transistor.
+    const arrowColor = ledOn ? "#d97706" : style.ink;
+    for (const y of [-2, 3]) {
+      line(ctx, [[-2, y], [5, y]], arrowColor);
+      ctx.beginPath();
+      ctx.moveTo(8, y);
+      ctx.lineTo(4, y - 2.5);
+      ctx.lineTo(4, y + 2.5);
+      ctx.closePath();
+      ctx.fillStyle = arrowColor;
+      ctx.fill();
+    }
+    // Fototransistor NPN di kanan (basis digambar sebagai garis vertikal).
+    line(ctx, [[12, -12], [12, 12]], style.ink);
+    line(ctx, [[12, -8], [24, -20], [40, -20]], style.leadA);
+    line(ctx, [[12, 8], [24, 20]], style.ink);
+    line(ctx, [[24, 20], [40, 20]], style.leadB);
+    ctx.beginPath();
+    ctx.moveTo(23, 19);
+    ctx.lineTo(20.8, 11.2);
+    ctx.lineTo(15.2, 16.8);
+    ctx.closePath();
+    ctx.fillStyle = style.ink;
+    ctx.fill();
+  },
+};
+
+export const triode: ComponentDefinition<"triode"> = {
+  type: "triode",
+  name: "Trioda (Tabung Vakum)",
+  category: "Aktif & Semikonduktor",
+  prefix: "V",
+  description:
+    "Tabung vakum 3 elektroda: pelat-katoda menghantar bila V(grid−katoda) mencapai ambang (model saklar sederhana)",
+  pins: [
+    { id: "plate", name: "Pelat (Anoda)", offset: { x: 0, y: -2 } },
+    { id: "grid", name: "Grid", offset: { x: -2, y: 0 } },
+    { id: "cathode", name: "Katoda (Filamen)", offset: { x: 0, y: 2 } },
+  ],
+  defaultProps: { thresholdVoltage: 2, onResistance: 1000 },
+  defaultRotation: 0,
+  fields: [
+    { key: "thresholdVoltage", label: "Ambang V(grid−katoda)", unit: "V", min: 0, max: 30, scale: "linear" },
+    { key: "onResistance", label: "Resistansi pelat-katoda (aktif)", unit: "Ω", min: 1, max: 1e6, scale: "log" },
+  ],
+  summary: (p) => `Vth ${formatSI(p.thresholdVoltage, "V")}`,
+  draw: (ctx, _props, style) => {
+    // Tabung: lingkaran badan terisi kertas.
+    ctx.beginPath();
+    ctx.arc(0, 0, 21, 0, Math.PI * 2);
+    ctx.fillStyle = style.paper;
+    ctx.fill();
+    ctx.strokeStyle = style.ink;
+    ctx.stroke();
+    // Pelat atas dan katoda bawah (vertikal), grid dari kiri.
+    line(ctx, [[0, -40], [0, -13]], style.leadA);
+    line(ctx, [[-40, 0], [-15, 0]], style.leadB);
+    line(ctx, [[0, 20], [0, 40]], style.leadB);
+    line(ctx, [[-9, -13], [9, -13]], style.ink);
+    // Grid: garis putus-putus di tengah.
+    ctx.save();
+    ctx.setLineDash([4, 3]);
+    line(ctx, [[-15, 0], [15, 0]], style.ink);
+    ctx.restore();
+    // Katoda: filamen berbentuk kubah terbalik (∩) di dasar tabung.
+    ctx.beginPath();
+    ctx.moveTo(-7, 20);
+    ctx.lineTo(-7, 13);
+    ctx.arc(0, 13, 7, Math.PI, 0);
+    ctx.lineTo(7, 20);
+    ctx.strokeStyle = style.ink;
+    ctx.stroke();
   },
 };

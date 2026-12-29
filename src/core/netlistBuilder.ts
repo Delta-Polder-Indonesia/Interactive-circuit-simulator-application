@@ -1,5 +1,5 @@
 import { getPins, pinKey } from "../components-catalog";
-import { GATE_KIND_BY_TYPE } from "../components-catalog/logic";
+import { FLIPFLOP_KIND_BY_TYPE, GATE_KIND_BY_TYPE } from "../components-catalog/logic";
 import type {
   CircuitComponent,
   CircuitNode,
@@ -229,11 +229,80 @@ function toElements(component: CircuitComponent, pins: Pin[], nodeOf: PinNode): 
         } as NetlistElement,
       ];
     }
+    case "optocoupler": {
+      // Sisi LED: dioda biasa (element id = id komponen agar reading komponen = sisi LED).
+      // Sisi transistor: saklar terkendali C-E yang aktif bila tegangan LED mencapai Vf-nya.
+      const anode = byId("anode");
+      const cathode = byId("cathode");
+      return [
+        two("", anode, cathode, {
+          kind: "diode",
+          forwardVoltage: component.props.ledForwardVoltage,
+          onResistance: component.props.ledOnResistance,
+          maxCurrent: component.props.maxLedCurrent,
+        }),
+        two("ce", byId("collector"), byId("emitter"), {
+          kind: "controlledSwitch",
+          controlA: nodeOf(anode),
+          controlB: nodeOf(cathode),
+          threshold: component.props.ledForwardVoltage,
+          onResistance: component.props.onResistance,
+        }),
+      ];
+    }
+    case "triode":
+      return [
+        two("", byId("plate"), byId("cathode"), {
+          kind: "controlledSwitch",
+          controlA: nodeOf(byId("grid")),
+          controlB: nodeOf(byId("cathode")),
+          threshold: component.props.thresholdVoltage,
+          onResistance: component.props.onResistance,
+        }),
+      ];
+    case "dFlipFlop":
+    case "jkFlipFlop":
+    case "srFlipFlop":
+    case "tFlipFlop": {
+      const ffKind = FLIPFLOP_KIND_BY_TYPE[component.type];
+      const inputs =
+        ffKind === "jk"
+          ? [nodeOf(byId("j")), nodeOf(byId("k"))]
+          : ffKind === "sr"
+            ? [nodeOf(byId("s")), nodeOf(byId("r"))]
+            : ffKind === "d"
+              ? [nodeOf(byId("d"))]
+              : [nodeOf(byId("t"))];
+      const q = byId("q");
+      const qbar = byId("qbar");
+      const ref = byId("ref");
+      return [
+        {
+          id: component.id,
+          label,
+          kind: "flipFlop",
+          a: nodeOf(q),
+          b: nodeOf(ref),
+          c: nodeOf(qbar),
+          d: nodeOf(ref),
+          pinA: q.key,
+          pinB: ref.key,
+          pinC: qbar.key,
+          pinD: ref.key,
+          ffKind,
+          inputs,
+          clock: ffKind === "sr" ? null : nodeOf(byId("clk")),
+          outputVoltage: component.props.outputVoltage,
+          threshold: component.props.thresholdVoltage,
+        } as NetlistElement,
+      ];
+    }
     case "andGate":
     case "orGate":
     case "nandGate":
     case "norGate":
     case "xorGate":
+    case "xnorGate":
     case "notGate":
     case "bufferGate": {
       const isNot = component.type === "notGate" || component.type === "bufferGate";

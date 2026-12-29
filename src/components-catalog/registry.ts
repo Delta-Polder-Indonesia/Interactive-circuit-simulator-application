@@ -31,17 +31,24 @@ import {
   mosfetN,
   mosfetP,
   opamp,
+  optocoupler,
   photodiode,
+  triode,
   zenerDiode,
 } from "./semiconductor";
 import { buzzer, dcMotor, relay, spdtSwitch, speaker } from "./electromechanical";
 import {
   andGate,
   bufferGate,
+  dFlipFlop,
+  jkFlipFlop,
   nandGate,
   norGate,
   notGate,
   orGate,
+  srFlipFlop,
+  tFlipFlop,
+  xnorGate,
   xorGate,
 } from "./logic";
 
@@ -80,6 +87,8 @@ export const CATALOG: Catalog = {
   mosfetN,
   mosfetP,
   opamp,
+  optocoupler,
+  triode,
   relay,
   spdtSwitch,
   buzzer,
@@ -90,8 +99,13 @@ export const CATALOG: Catalog = {
   nandGate,
   norGate,
   xorGate,
+  xnorGate,
   notGate,
   bufferGate,
+  dFlipFlop,
+  jkFlipFlop,
+  srFlipFlop,
+  tFlipFlop,
 };
 
 export const PIN_DEFINITIONS: Record<ComponentType, readonly PinDefinition[]> = {
@@ -127,6 +141,8 @@ export const PIN_DEFINITIONS: Record<ComponentType, readonly PinDefinition[]> = 
   mosfetN: mosfetN.pins,
   mosfetP: mosfetP.pins,
   opamp: opamp.pins,
+  optocoupler: optocoupler.pins,
+  triode: triode.pins,
   relay: relay.pins,
   spdtSwitch: spdtSwitch.pins,
   buzzer: buzzer.pins,
@@ -137,8 +153,13 @@ export const PIN_DEFINITIONS: Record<ComponentType, readonly PinDefinition[]> = 
   nandGate: nandGate.pins,
   norGate: norGate.pins,
   xorGate: xorGate.pins,
+  xnorGate: xnorGate.pins,
   notGate: notGate.pins,
   bufferGate: bufferGate.pins,
+  dFlipFlop: dFlipFlop.pins,
+  jkFlipFlop: jkFlipFlop.pins,
+  srFlipFlop: srFlipFlop.pins,
+  tFlipFlop: tFlipFlop.pins,
 };
 
 export interface ComponentCategoryGroup {
@@ -163,7 +184,7 @@ export const COMPONENT_CATEGORIES: readonly ComponentCategoryGroup[] = [
     name: "Aktif & Semikonduktor",
     types: [
       "diode", "zenerDiode", "led", "photodiode", "bjtNpn", "bjtPnp",
-      "mosfetN", "mosfetP", "opamp",
+      "mosfetN", "mosfetP", "opamp", "optocoupler", "triode",
     ],
   },
   {
@@ -180,7 +201,10 @@ export const COMPONENT_CATEGORIES: readonly ComponentCategoryGroup[] = [
   },
   {
     name: "Logika Digital",
-    types: ["andGate", "orGate", "nandGate", "norGate", "xorGate", "notGate", "bufferGate"],
+    types: [
+      "andGate", "orGate", "nandGate", "norGate", "xorGate", "xnorGate",
+      "notGate", "bufferGate", "dFlipFlop", "jkFlipFlop", "srFlipFlop", "tFlipFlop",
+    ],
   },
 ];
 
