@@ -209,6 +209,12 @@ export class SimulationEngine {
     // flip-flop ikut disimpan agar latch menahan nilai dan tepi clock yang
     // sudah tampil saat jeda tidak terhitung dua kali ketika simulasi berjalan.
     if (result.ok) {
+      // Probe saat jeda tetap harus menyimpan state diskrit hasil iterasi:
+      // dioda, saklar terkendali, dan fuse tidak boleh kembali ke state awal
+      // setiap kali rangkaian dievaluasi tanpa memajukan waktu.
+      this.diodes = result.switchStates.diodes;
+      this.controlled = result.switchStates.controlled;
+      this.fuses = result.switchStates.fuses;
       commitFlipFlopState(this.netlist.elements, result.nodeVoltages, this.reactive);
     }
     this.notify();
