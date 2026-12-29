@@ -4,9 +4,9 @@
  *
  * Setiap commit yang diperiksa WAJIB memiliki:
  *   - Author name     : Delta-Polder-Indonesia
- *   - Author email    : anakkostbgusop2@gmail.com
+ *   - Author email    : Anakkostbgusop2@gmail.com
  *   - Committer name  : Delta-Polder-Indonesia
- *   - Committer email : anakkostbgusop2@gmail.com
+ *   - Committer email : Anakkostbgusop2@gmail.com
  *
  * Pengecualian committer (sempit): author tetap wajib persis tanpa
  * pengecualian. Committer boleh berupa identitas noreply GitHub
@@ -30,7 +30,7 @@ import { execFileSync } from "node:child_process";
 
 // Identitas pemilik repository — JANGAN dilonggarkan (sesuai aturan CI).
 const EXPECTED_NAME = "Delta-Polder-Indonesia";
-const EXPECTED_EMAIL = "anakkostbgusop2@gmail.com";
+const EXPECTED_EMAIL = "Anakkostbgusop2@gmail.com";
 
 // Pola yang dilarang pada baris trailer pesan commit (mis. Signed-off-by bot).
 const FORBIDDEN_TRAILER_PATTERN =

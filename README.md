@@ -34,7 +34,7 @@ Workflow **Deploy website ke GitHub Pages** berjalan pada push ke `main` (dan ma
 Setiap commit **wajib** menggunakan identitas pemilik repository berikut, persis:
 
 - **Name:** `Delta-Polder-Indonesia`
-- **Email:** `anakkostbgusop2@gmail.com`
+- **Email:** `Anakkostbgusop2@gmail.com`
 
 Author **dan** committer harus sama persis dengan identitas di atas. Dilarang mencantumkan nama/email AI, bot, Arena, maupun trailer co-author pihak lain.
 
@@ -44,7 +44,7 @@ Atur identitas secara lokal sebelum commit:
 
 ```bash
 git config user.name "Delta-Polder-Indonesia"
-git config user.email "anakkostbgusop2@gmail.com"
+git config user.email "Anakkostbgusop2@gmail.com"
 ```
 
 Commit dan verifikasi:

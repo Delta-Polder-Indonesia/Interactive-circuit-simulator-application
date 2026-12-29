@@ -26,7 +26,7 @@ jobs:
   # 1) Verifikasi identitas commit (scripts/verify-git-identity.mjs)
   #    Author & committer wajib persis:
   #      Name : Delta-Polder-Indonesia
-  #      Email: anakkostbgusop2@gmail.com
+  #      Email: Anakkostbgusop2@gmail.com
   #    Tanpa nama/email AI/bot/Arena dan tanpa trailer co-author.
   # ---------------------------------------------------------------------------
   git-identity:
