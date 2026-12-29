@@ -5,7 +5,7 @@ import { Oscilloscope } from "./features/oscilloscope";
 import { ComponentPalette } from "./features/palette";
 import { useIsMobile } from "./features/palette/useIsMobile";
 import { PresetSelector } from "./features/presets";
-import { PanelIcon, Toolbar, type PanelSide } from "./features/toolbar";
+import { PanelIcon, PanelToggle, Toolbar, type PanelSide } from "./features/toolbar";
 import { cn } from "./utils";
 
 type Panels = Record<PanelSide, boolean>;
@@ -29,9 +29,55 @@ function CollapsedStrip({ side, label, onOpen }: { side: PanelSide; label: strin
   );
 }
 
+type LeftTab = "komponen" | "contoh";
+
+/** Tab di atas panel kiri: "Komponen" (klik lagi untuk cari) dan "Sirkuit Contoh", plus tombol sembunyikan di PC. */
+function LeftTabs({
+  tab,
+  onTab,
+  onKomponenClick,
+  searchOpen,
+  onCollapse,
+}: {
+  tab: LeftTab;
+  onTab: (tab: LeftTab) => void;
+  onKomponenClick: () => void;
+  searchOpen: boolean;
+  onCollapse: () => void;
+}) {
+  const tabClass = (active: boolean) =>
+    cn(
+      "flex-1 border-b-2 px-2 py-2 text-xs font-semibold",
+      active ? "border-orange-700 text-zinc-900" : "border-transparent text-zinc-500 hover:text-zinc-800",
+    );
+  return (
+    <div className="flex shrink-0 items-stretch border-b border-zinc-200" role="tablist">
+      <button
+        type="button"
+        role="tab"
+        aria-selected={tab === "komponen"}
+        aria-expanded={tab === "komponen" ? searchOpen : undefined}
+        title="Klik untuk mencari komponen"
+        onClick={() => (tab === "komponen" ? onKomponenClick() : onTab("komponen"))}
+        className={tabClass(tab === "komponen")}
+      >
+        Komponen
+      </button>
+      <button type="button" role="tab" aria-selected={tab === "contoh"} onClick={() => onTab("contoh")} className={tabClass(tab === "contoh")}>
+        Sirkuit Contoh
+      </button>
+      <div className="hidden items-center pr-2 md:flex">
+        <PanelToggle side="left" label="Sembunyikan panel komponen" onClick={onCollapse} />
+      </div>
+    </div>
+  );
+}
+
 export default function App() {
   const isMobile = useIsMobile();
   const [panels, setPanels] = useState<Panels>({ left: true, right: true, bottom: true });
+  const [leftTab, setLeftTab] = useState<LeftTab>("komponen");
+  const [searchOpen, setSearchOpen] = useState(false);
   // Di HP panel selalu tampil; tombol buka-tutup hanya berlaku di layar lebar.
   const isOpen = (side: PanelSide) => isMobile || panels[side];
   const setOpen = (side: PanelSide, open: boolean) => setPanels((current) => ({ ...current, [side]: open }));
@@ -57,8 +103,18 @@ export default function App() {
       >
         {leftOpen ? (
           <div className="flex min-h-0 flex-1 flex-col">
-            <ComponentPalette onCollapse={() => setOpen("left", false)} />
-            <PresetSelector />
+            <LeftTabs
+              tab={leftTab}
+              onTab={setLeftTab}
+              onKomponenClick={() => setSearchOpen((open) => !open)}
+              searchOpen={searchOpen}
+              onCollapse={() => setOpen("left", false)}
+            />
+            {leftTab === "komponen" ? (
+              <ComponentPalette searchOpen={searchOpen} onSearchClose={() => setSearchOpen(false)} />
+            ) : (
+              <PresetSelector />
+            )}
           </div>
         ) : (
           <CollapsedStrip side="left" label="Tampilkan panel komponen" onOpen={() => setOpen("left", true)} />

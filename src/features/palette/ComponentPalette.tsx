@@ -3,7 +3,7 @@ import { DesktopPalette } from "./desktop/DesktopPalette";
 import { MobilePalette } from "./mobile/MobilePalette";
 import { useIsMobile } from "./useIsMobile";
 
-export function ComponentPalette({ onCollapse }: { onCollapse?: () => void }) {
+export function ComponentPalette({ searchOpen, onSearchClose }: { searchOpen: boolean; onSearchClose: () => void }) {
   const isMobile = useIsMobile();
-  return isMobile ? <MobilePalette /> : <DesktopPalette onCollapse={onCollapse} />;
+  return isMobile ? <MobilePalette /> : <DesktopPalette searchOpen={searchOpen} onSearchClose={onSearchClose} />;
 }
