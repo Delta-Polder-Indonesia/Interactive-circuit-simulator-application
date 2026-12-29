@@ -13,6 +13,7 @@
   },
   "include": [
     "src/core/mnaMatrix.ts",
-    "src/core/netlistBuilder.ts"
+    "src/core/netlistBuilder.ts",
+    "src/state/circuitStore.ts"
   ]
 }
