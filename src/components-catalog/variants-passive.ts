@@ -853,10 +853,10 @@ export const transformerLoops = transformerVariant("transformerLoops", "Transfor
 
 export const transformerArcs = transformerVariant("transformerArcs", "Transformator (lilitan busur)", "TR",
   "Dua lilitan berbentuk busur yang terpisah; empat terminal primer dan sekunder", TRANS_LR_PINS, (ctx, style) => {
-    line(ctx, [[-40, -20], [-26, -20]], style.leadA);
-    line(ctx, [[-40, 20], [-26, 20]], style.leadA);
-    line(ctx, [[26, -20], [40, -20]], style.leadB);
-    line(ctx, [[26, 20], [40, 20]], style.leadB);
+    line(ctx, [[-40, -20], [-15, -20]], style.leadA);
+    line(ctx, [[-40, 20], [-15, 20]], style.leadA);
+    line(ctx, [[15, -20], [40, -20]], style.leadB);
+    line(ctx, [[15, 20], [40, 20]], style.leadB);
     ctx.strokeStyle = style.ink;
     ctx.beginPath();
     for (let i = 0; i < 4; i++) {
@@ -887,10 +887,10 @@ export const transformerTap = transformerVariant("transformerTap", "Transformato
 
 export const transformerThreePhase = transformerVariant("transformerThreePhase", "Simbol Transformator 3 Fasa (Ekuivalen)", "TR",
   "Simbol visual tiga fasa; model solver saat ini hanya satu pasangan primer-sekunder ekuivalen, bukan simulasi tiga fasa", TRANS_LR_PINS, (ctx, style) => {
-    line(ctx, [[-40, -20], [-26, -20]], style.leadA);
+    line(ctx, [[-40, -20], [-15, -20]], style.leadA);
     line(ctx, [[-40, 0], [-26, 0]], style.leadA);
     line(ctx, [[-40, 20], [-26, 20]], style.leadB);
-    line(ctx, [[26, -20], [40, -20]], style.leadB);
+    line(ctx, [[15, -20], [40, -20]], style.leadB);
     line(ctx, [[26, 0], [40, 0]], style.leadB);
     line(ctx, [[26, 20], [40, 20]], style.leadA);
     for (const y of [-20, 0, 20]) bumps(ctx, y, -26, 26, 5, 6, style.ink);
@@ -918,9 +918,9 @@ export const transformerTripleCircle = transformerVariant("transformerTripleCirc
 
 export const transformerTapBox = transformerVariant("transformerTapBox", "Transformator dengan indikator tap", "TR",
   "Simbol transformator dengan mekanisme indikator tap; model listriknya dua lilitan ideal", TRANS_LR_PINS, (ctx, style) => {
-    line(ctx, [[-40, -20], [-26, -20]], style.leadA);
+    line(ctx, [[-40, -20], [-15, -20]], style.leadA);
     line(ctx, [[-40, 20], [-26, 20]], style.leadB);
-    line(ctx, [[26, -20], [40, -20]], style.leadB);
+    line(ctx, [[15, -20], [40, -20]], style.leadB);
     line(ctx, [[26, 20], [40, 20]], style.leadA);
     ctx.beginPath();
     ctx.rect(-26, -26, 52, 52);
@@ -942,10 +942,10 @@ export const transformerTapBox = transformerVariant("transformerTapBox", "Transf
 
 export const transformerAirCore = transformerVariant("transformerAirCore", "Transformator Inti Udara", "TR",
   "Transformator dua lilitan tanpa inti feromagnetik; model ideal dengan rasio lilitan", TRANS_LR_PINS, (ctx, style) => {
-    line(ctx, [[-40, -20], [-26, -20]], style.leadA);
-    line(ctx, [[-40, 20], [-26, 20]], style.leadA);
-    line(ctx, [[26, -20], [40, -20]], style.leadB);
-    line(ctx, [[26, 20], [40, 20]], style.leadB);
+    line(ctx, [[-40, -20], [-15, -20]], style.leadA);
+    line(ctx, [[-40, 20], [-15, 20]], style.leadA);
+    line(ctx, [[15, -20], [40, -20]], style.leadB);
+    line(ctx, [[15, 20], [40, 20]], style.leadB);
     ctx.strokeStyle = style.ink;
     ctx.beginPath();
     for (let i = 0; i < 4; i++) {
@@ -957,10 +957,10 @@ export const transformerAirCore = transformerVariant("transformerAirCore", "Tran
 
 export const transformerFerrite = transformerVariant("transformerFerrite", "Transformator Inti Ferit", "TR",
   "Transformator dua lilitan dengan inti ferit; model ideal dengan rasio lilitan", TRANS_LR_PINS, (ctx, style) => {
-    line(ctx, [[-40, -20], [-26, -20]], style.leadA);
-    line(ctx, [[-40, 20], [-26, 20]], style.leadA);
-    line(ctx, [[26, -20], [40, -20]], style.leadB);
-    line(ctx, [[26, 20], [40, 20]], style.leadB);
+    line(ctx, [[-40, -20], [-15, -20]], style.leadA);
+    line(ctx, [[-40, 20], [-15, 20]], style.leadA);
+    line(ctx, [[15, -20], [40, -20]], style.leadB);
+    line(ctx, [[15, 20], [40, 20]], style.leadB);
     ctx.strokeStyle = style.ink;
     ctx.beginPath();
     for (let i = 0; i < 4; i++) {
@@ -981,10 +981,10 @@ export const transformerToroidal = transformerVariant("transformerToroidal", "Tr
     ctx.beginPath();
     ctx.arc(0, 0, 12, 0, Math.PI * 2);
     ctx.stroke();
-    line(ctx, [[-40, -20], [-22, -20]], style.leadA);
-    line(ctx, [[-40, 20], [-22, 20]], style.leadA);
-    line(ctx, [[22, -20], [40, -20]], style.leadB);
-    line(ctx, [[22, 20], [40, 20]], style.leadB);
+    line(ctx, [[-40, -20], [-15, -16]], style.leadA);
+    line(ctx, [[-40, 20], [-15, 16]], style.leadA);
+    line(ctx, [[15, -16], [40, -20]], style.leadB);
+    line(ctx, [[15, 16], [40, 20]], style.leadB);
     for (const x of [-14, 14]) {
       ctx.beginPath();
       ctx.arc(x, 0, 5, 0, Math.PI * 2);
