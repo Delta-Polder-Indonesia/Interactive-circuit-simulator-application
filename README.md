@@ -38,6 +38,8 @@ Setiap commit **wajib** menggunakan identitas pemilik repository berikut, persis
 
 Author **dan** committer harus sama persis dengan identitas di atas. Dilarang mencantumkan nama/email AI, bot, Arena, maupun trailer co-author pihak lain.
 
+Pengecualian committer yang sempit: **author selalu wajib persis tanpa pengecualian**. Committer boleh berupa identitas noreply GitHub (`noreply@github.com` / `*@users.noreply.github.com`) karena GitHub menetapkannya otomatis saat PR di-merge (rebase/squash/merge) — hal itu di luar kendali author. Committer manusia lain tetap ditolak oleh `scripts/verify-git-identity.mjs`.
+
 Atur identitas secara lokal sebelum commit:
 
 ```bash
