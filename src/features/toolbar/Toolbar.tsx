@@ -1,7 +1,6 @@
 import type { ReactNode } from "react";
 import { circuitActions, simulationActions, useCircuitStore, useSimulationState } from "../../state";
 import { cn } from "../../utils";
-import { PanelIcon, type PanelSide } from "./PanelIcon";
 
 const SPEEDS = [0.1, 0.25, 0.5, 1, 2, 5];
 const TIME_STEPS: ReadonlyArray<readonly [number, string]> = [
@@ -32,19 +31,7 @@ function Button(props: { onClick: () => void; children: ReactNode; primary?: boo
 
 const selectClass = "h-8 border border-zinc-300 bg-white px-1 text-xs text-zinc-800";
 
-const PANEL_LABELS: Record<PanelSide, string> = {
-  left: "panel komponen (kiri)",
-  right: "panel inspector (kanan)",
-  bottom: "panel osiloskop (bawah)",
-};
-
-export function Toolbar({
-  panels,
-  onTogglePanel,
-}: {
-  panels: Record<PanelSide, boolean>;
-  onTogglePanel: (side: PanelSide) => void;
-}) {
+export function Toolbar() {
   const running = useCircuitStore((s) => s.running);
   const speed = useCircuitStore((s) => s.speed);
   const timeStep = useCircuitStore((s) => s.timeStep);
@@ -91,25 +78,6 @@ export function Toolbar({
         </Button>
         <Button onClick={circuitActions.requestFit}>Paskan</Button>
         <Button onClick={circuitActions.clear}>Kosongkan</Button>
-        <span className="mx-1 h-6 w-px shrink-0 bg-zinc-300" />
-        {(["left", "bottom", "right"] as const).map((side) => (
-          <button
-            key={side}
-            type="button"
-            aria-pressed={panels[side]}
-            aria-label={`Tampilkan ${PANEL_LABELS[side]}`}
-            title={`${panels[side] ? "Sembunyikan" : "Tampilkan"} ${PANEL_LABELS[side]}`}
-            onClick={() => onTogglePanel(side)}
-            className={cn(
-              "flex h-8 w-8 shrink-0 items-center justify-center border",
-              panels[side]
-                ? "border-zinc-400 bg-zinc-100 text-zinc-800 hover:bg-zinc-200"
-                : "border-zinc-300 bg-white text-zinc-400 hover:bg-zinc-100",
-            )}
-          >
-            <PanelIcon side={side} />
-          </button>
-        ))}
         <span className="ml-auto shrink-0 pl-3 font-mono text-xs text-zinc-600">
           t = {time.toFixed(3)} s · {nodeCount} node
         </span>

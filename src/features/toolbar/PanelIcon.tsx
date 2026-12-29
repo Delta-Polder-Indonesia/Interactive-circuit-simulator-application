@@ -18,3 +18,18 @@ export function PanelIcon({ side }: { side: PanelSide }) {
     </svg>
   );
 }
+
+/** Tombol kecil di samping judul panel untuk menyembunyikan panel. */
+export function PanelToggle({ side, label, onClick }: { side: PanelSide; label: string; onClick: () => void }) {
+  return (
+    <button
+      type="button"
+      onClick={onClick}
+      aria-label={label}
+      title={label}
+      className="flex h-6 w-6 shrink-0 items-center justify-center text-zinc-500 hover:text-zinc-900"
+    >
+      <PanelIcon side={side} />
+    </button>
+  );
+}

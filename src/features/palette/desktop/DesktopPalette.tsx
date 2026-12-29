@@ -2,9 +2,10 @@
 import { useState } from "react";
 import { COMPONENT_CATEGORIES } from "../../../components-catalog";
 import { cn } from "../../../utils";
+import { PanelToggle } from "../../toolbar/PanelIcon";
 import { PaletteButton, filterCategories, useFocusOnOpen } from "../shared";
 
-export function DesktopPalette() {
+export function DesktopPalette({ onCollapse }: { onCollapse?: () => void }) {
   const [searchOpen, setSearchOpen] = useState(false);
   const [query, setQuery] = useState("");
   const searchRef = useFocusOnOpen(searchOpen);
@@ -17,7 +18,8 @@ export function DesktopPalette() {
 
   return (
     <section aria-label="Palet komponen" className="md:flex md:min-h-0 md:flex-1 md:flex-col">
-      <h2 className="hidden border-b border-zinc-200 md:block">
+      <div className="hidden items-center border-b border-zinc-200 md:flex">
+      <h2 className="min-w-0 flex-1">
         <button
           type="button"
           aria-expanded={searchOpen}
@@ -30,6 +32,8 @@ export function DesktopPalette() {
           <span aria-hidden className="text-[10px] font-normal text-zinc-400">{searchOpen ? "tutup" : "cari"}</span>
         </button>
       </h2>
+      {onCollapse && <div className="pr-2"><PanelToggle side="left" label="Sembunyikan panel komponen" onClick={onCollapse} /></div>}
+      </div>
       {searchOpen && (
         <div id="component-search" className="border-b border-zinc-200 p-2">
           <input

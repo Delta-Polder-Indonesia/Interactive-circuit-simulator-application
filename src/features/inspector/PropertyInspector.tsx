@@ -4,6 +4,7 @@ import { SWITCH_VARIANT_TYPES } from "../../components-catalog/variants-switch";
 import { circuitActions, useCircuitStore, useSimulationState } from "../../state";
 import type { CircuitComponent, ComponentPropsMap, ComponentType } from "../../types";
 import { formatSI, parseSI } from "../../utils";
+import { PanelToggle } from "../toolbar/PanelIcon";
 
 interface FieldProps {
   label: string;
@@ -234,7 +235,7 @@ function ComponentPanel({ component }: { component: CircuitComponent }) {
   );
 }
 
-export function PropertyInspector() {
+export function PropertyInspector({ onCollapse }: { onCollapse?: () => void }) {
   const selection = useCircuitStore((s) => s.selection);
   const components = useCircuitStore((s) => s.components);
   const wires = useCircuitStore((s) => s.wires);
@@ -306,7 +307,10 @@ export function PropertyInspector() {
 
   return (
     <section aria-label="Inspector properti">
-      <h2 className="border-b border-zinc-200 px-3 py-2 text-xs font-semibold text-zinc-500">Inspector</h2>
+      <div className="flex items-center justify-between border-b border-zinc-200">
+        <h2 className="px-3 py-2 text-xs font-semibold text-zinc-500">Inspector</h2>
+        {onCollapse && <PanelToggle side="right" label="Sembunyikan panel inspector" onClick={onCollapse} />}
+      </div>
       <div className="p-3">{body}</div>
     </section>
   );
