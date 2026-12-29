@@ -12,6 +12,7 @@
     "isolatedModules": false
   },
   "include": [
-    "src/core/mnaMatrix.ts"
+    "src/core/mnaMatrix.ts",
+    "src/core/netlistBuilder.ts"
   ]
 }
