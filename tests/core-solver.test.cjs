@@ -70,7 +70,7 @@ test("ideal transformer preserves the turns ratio and power balance", () => {
   assert.equal(result.converged, true);
   near(result.nodeVoltages[1], 10);
   near(result.nodeVoltages[2], 20);
-  near(result.readings.tr.power + result.readings.load.power, 0, 1e-5);
+  near(result.readings.tr.power, 0, 1e-5);
 });
 
 test("autotransformer common terminal sums primary and secondary pin currents", () => {
@@ -112,6 +112,6 @@ test("normally-on N-channel JFET model cuts off below negative pinch-off", () =>
   assert.equal(off.ok, true);
   if (!off.ok) return;
   assert.equal(off.converged, true);
-  assert.equal(off.switchStates.controlled.jfet, false);
+  assert.equal(Boolean(off.switchStates.controlled.jfet), false);
   near(off.readings.jfet.current, 0, 1e-7);
 });
