@@ -497,6 +497,13 @@ export function solveStep(
     const shownVoltage =
       element.kind === "switch" && element.closed && Math.abs(voltage) < 0.01 ? 0 : voltage;
     if (element.kind === "fuse") extra = { blown: Boolean(fuses[element.id]) };
+    if (
+      element.kind === "capacitor" &&
+      element.voltageRating != null &&
+      Math.abs(voltage) > element.voltageRating
+    ) {
+      extra = { overVoltage: true };
+    }
     readings[element.id] = {
       voltage: shownVoltage,
       current,

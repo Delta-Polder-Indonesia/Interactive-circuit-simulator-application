@@ -285,6 +285,39 @@ test("transformer turns settings stay in sync with the turns ratio", () => {
   assert.equal(current.props.secondaryTurns, 400);
 });
 
+test("capacitor flags overVoltage only when its voltage exceeds the rating", () => {
+  const run = (rating) =>
+    solve([
+      { id: "src", label: "V", kind: "voltageSource", a: 1, b: 0, pinA: "src:p", pinB: "src:n", voltage: 50 },
+      { id: "cap", label: "C", kind: "capacitor", a: 1, b: 0, pinA: "cap:+", pinB: "cap:-", capacitance: 1e-3, initialVoltage: 0, voltageRating: rating },
+    ], 2);
+  const exceeded = run(25);
+  assert.equal(exceeded.ok, true);
+  if (!exceeded.ok) return;
+  assert.equal(exceeded.readings.cap.overVoltage, true);
+
+  const within = run(63);
+  assert.equal(within.ok, true);
+  if (!within.ok) return;
+  assert.equal(within.readings.cap.overVoltage, undefined);
+});
+
+test("capacitance is shown in µF and voltage rating is configurable on every capacitor", () => {
+  const capacitorTypes = Object.keys(CATALOG).filter((type) => CATALOG[type].category === "Kapasitor");
+  assert.ok(capacitorTypes.length >= 17);
+  for (const type of capacitorTypes) {
+    const field = CATALOG[type].fields.find((item) => item.key === "capacitance");
+    assert.ok(field, `${type} must expose capacitance`);
+    assert.equal(field.unit, "µF", `${type} capacitance unit`);
+    assert.equal(field.unitFactor, 1e-6, `${type} capacitance unitFactor`);
+    const rating = CATALOG[type].fields.find((item) => item.key === "voltageRating");
+    assert.ok(rating, `${type} must expose voltageRating`);
+    assert.equal(rating.unit, "V", `${type} voltageRating unit`);
+    assert.ok(CATALOG[type].defaultProps.voltageRating > 0, `${type} default voltageRating`);
+  }
+  assert.equal(CATALOG.capacitor.defaultProps.capacitance, 1e-3);
+});
+
 test("SimulationEngine reset restores a fuse after the overcurrent condition is removed", () => {
   const engine = new SimulationEngine();
   const source = createComponent("voltageSource", "source", "V1", { x: 0, y: 0 }, 90, { voltage: 10 });

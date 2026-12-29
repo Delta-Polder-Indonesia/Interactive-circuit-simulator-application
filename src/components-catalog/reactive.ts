@@ -14,10 +14,11 @@ export const variableCapacitor: ComponentDefinition<"variableCapacitor"> = {
   prefix: "CV",
   description: "Kapasitor yang kapasitansinya dapat diatur",
   pins: TWO_PIN_HORIZONTAL("+", "-"),
-  defaultProps: { capacitance: 100e-6 },
+  defaultProps: { capacitance: 100e-6, voltageRating: 50 },
   defaultRotation: 0,
   fields: [
-    { key: "capacitance", label: "Kapasitansi", unit: "F", min: 1e-9, max: 1e-2, scale: "log" },
+    { key: "capacitance", label: "Kapasitansi", unit: "µF", min: 1e-9, max: 1e-2, scale: "log", unitFactor: 1e-6 },
+    { key: "voltageRating", label: "Rating tegangan maksimum", unit: "V", min: 1, max: 1000, scale: "log" },
   ],
   summary: (p) => formatSI(p.capacitance, "F"),
   draw: (ctx, _props, style) => {

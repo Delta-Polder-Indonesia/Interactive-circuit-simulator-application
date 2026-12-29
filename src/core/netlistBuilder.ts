@@ -127,12 +127,12 @@ function toElements(component: CircuitComponent, pins: Pin[], nodeOf: PinNode): 
     return [two("", pins[0], pins[1], { kind: "resistor", resistance: clampResistance(resistance) })];
   }
   if (CAPACITOR_VARIANT_TYPES.has(component.type)) {
-    const p = component.props as { capacitance: number; initialVoltage: number };
-    return [two("", pins[0], pins[1], { kind: "capacitor", capacitance: p.capacitance, initialVoltage: p.initialVoltage })];
+    const p = component.props as { capacitance: number; initialVoltage: number; voltageRating?: number };
+    return [two("", pins[0], pins[1], { kind: "capacitor", capacitance: p.capacitance, initialVoltage: p.initialVoltage, voltageRating: p.voltageRating ?? null })];
   }
   if (VARIABLE_CAPACITOR_VARIANT_TYPES.has(component.type)) {
-    const p = component.props as { capacitance: number };
-    return [two("", pins[0], pins[1], { kind: "capacitor", capacitance: p.capacitance, initialVoltage: 0 })];
+    const p = component.props as { capacitance: number; voltageRating?: number };
+    return [two("", pins[0], pins[1], { kind: "capacitor", capacitance: p.capacitance, initialVoltage: 0, voltageRating: p.voltageRating ?? null })];
   }
   if (INDUCTOR_FAMILY_TYPES.has(component.type)) {
     const p = component.props as { inductance: number };
@@ -414,9 +414,9 @@ function toElements(component: CircuitComponent, pins: Pin[], nodeOf: PinNode): 
     case "fuse":
       return [two("", pins[0], pins[1], { kind: "fuse", resistance: component.props.resistance, rating: component.props.rating })];
     case "capacitor":
-      return [two("", pins[0], pins[1], { kind: "capacitor", capacitance: component.props.capacitance, initialVoltage: component.props.initialVoltage })];
+      return [two("", pins[0], pins[1], { kind: "capacitor", capacitance: component.props.capacitance, initialVoltage: component.props.initialVoltage, voltageRating: component.props.voltageRating ?? null })];
     case "variableCapacitor":
-      return [two("", pins[0], pins[1], { kind: "capacitor", capacitance: component.props.capacitance, initialVoltage: 0 })];
+      return [two("", pins[0], pins[1], { kind: "capacitor", capacitance: component.props.capacitance, initialVoltage: 0, voltageRating: component.props.voltageRating ?? null })];
     case "inductor":
     case "variableInductor":
       return [two("", pins[0], pins[1], { kind: "inductor", inductance: component.props.inductance })];

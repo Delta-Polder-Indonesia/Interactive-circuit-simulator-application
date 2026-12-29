@@ -24,8 +24,17 @@ export interface VariableResistorProps { resistance: number }
 export interface PotentiometerProps { totalResistance: number; position: number }
 export interface TapChainProps { totalResistance: number }
 export interface ThermistorProps { resistanceAt25: number; temperature: number; beta: number }
-export interface CapacitorProps { capacitance: number; initialVoltage: number }
-export interface VariableCapacitorProps { capacitance: number }
+export interface CapacitorProps {
+  capacitance: number;
+  initialVoltage: number;
+  /** Rating tegangan maksimum (V); tegangan melebihi nilai ini ditandai berlebih. */
+  voltageRating: number;
+}
+export interface VariableCapacitorProps {
+  capacitance: number;
+  /** Rating tegangan maksimum (V); tegangan melebihi nilai ini ditandai berlebih. */
+  voltageRating: number;
+}
 export interface InductorProps { inductance: number }
 export interface VariableInductorProps { inductance: number }
 export interface TransformerProps {
@@ -67,7 +76,7 @@ export interface VoltageRegulatorProps { outputVoltage: number }
 
 export interface ComponentPropsMap {
   resistor: { resistance: number };
-  capacitor: { capacitance: number; initialVoltage: number };
+  capacitor: CapacitorProps;
   inductor: { inductance: number };
   voltageSource: { voltage: number };
   led: { forwardVoltage: number; onResistance: number; maxCurrent: number };
@@ -93,7 +102,7 @@ export interface ComponentPropsMap {
   ammeter: { resistance: number };
   voltmeter: { internalResistance: number };
   lamp: { resistance: number };
-  variableCapacitor: { capacitance: number };
+  variableCapacitor: VariableCapacitorProps;
   variableInductor: { inductance: number };
   crystal: { frequency: number; capacitance: number; resistance: number };
   transformer: TransformerProps;
@@ -462,7 +471,13 @@ interface TwoTerminal {
 
 export type NetlistElement =
   | (TwoTerminal & { kind: "resistor"; resistance: number })
-  | (TwoTerminal & { kind: "capacitor"; capacitance: number; initialVoltage: number })
+  | (TwoTerminal & {
+      kind: "capacitor";
+      capacitance: number;
+      initialVoltage: number;
+      /** Rating tegangan maksimum (V); null = tanpa batas rating. */
+      voltageRating: number | null;
+    })
   | (TwoTerminal & { kind: "inductor"; inductance: number })
   | (TwoTerminal & { kind: "voltageSource"; voltage: number; internalResistance?: number })
   | (TwoTerminal & {
@@ -556,6 +571,8 @@ export interface PropertyField<K extends ComponentType> {
   min: number;
   max: number;
   scale: "linear" | "log";
+  /** Nilai satuan tampilan dalam satuan dasar (mis. µF = 1e-6 F). Nilai internal tetap satuan dasar. */
+  unitFactor?: number;
   kind?: "number" | "select";
   options?: readonly { value: string; label: string }[];
 }
