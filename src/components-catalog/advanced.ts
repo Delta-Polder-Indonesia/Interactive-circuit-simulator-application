@@ -66,6 +66,88 @@ export const tvsDiode: ComponentDefinition<"tvsDiode"> = {
   draw: (ctx, _props, style) => diodeShape(ctx, style, true),
 };
 
+function fieldEffectDraw(pChannel: boolean, insulatedGate: boolean) {
+  return (ctx: CanvasRenderingContext2D, _props: unknown, style: SymbolStyle) => {
+    line(ctx, [[-40, 0], [insulatedGate ? -12 : -4, 0]], style.leadA);
+    if (insulatedGate) line(ctx, [[-12, -12], [-12, 12]], style.ink);
+    line(ctx, [[-4, -13], [-4, 13]], style.ink);
+    line(ctx, [[-4, -10], [6, -16], [40, -20]], style.ink);
+    line(ctx, [[-4, 10], [6, 16], [40, 20]], style.ink);
+    if (!insulatedGate) {
+      const direction = pChannel ? -1 : 1;
+      line(ctx, [[-18, 0], [-5, 0]], style.ink);
+      line(ctx, [[-5, 0], [-10, -4 * direction]], style.ink);
+      line(ctx, [[-5, 0], [-10, 4 * direction]], style.ink);
+    }
+    if (insulatedGate) {
+      line(ctx, [[-12, -8], [-4, -8]], style.ink);
+      line(ctx, [[-12, 0], [-4, 0]], style.ink);
+      line(ctx, [[-12, 8], [-4, 8]], style.ink);
+    }
+  };
+}
+
+const transistorPins = [
+  { id: "g", name: "Gate", offset: { x: -2, y: 0 } },
+  { id: "d", name: "Drain", offset: { x: 2, y: -1 } },
+  { id: "s", name: "Source", offset: { x: 2, y: 1 } },
+] as const;
+
+export const jfetN: ComponentDefinition<"jfetN"> = {
+  type: "jfetN",
+  name: "JFET Kanal-N",
+  category: "Transistor & MOSFET",
+  prefix: "Q",
+  description: "JFET kanal-N normally-on; kanal diputus saat VGS lebih negatif dari tegangan pinch-off. Model saklar ideal, tanpa kurva transfer.",
+  pins: transistorPins,
+  defaultProps: { pinchOffVoltage: 2.5, onResistance: 25 },
+  defaultRotation: 0,
+  fields: [
+    { key: "pinchOffVoltage", label: "Tegangan pinch-off (|Vp|)", unit: "V", min: 0.1, max: 20, scale: "linear" },
+    { key: "onResistance", label: "Resistansi kanal saat aktif", unit: "Ω", min: 0.1, max: 1e5, scale: "log" },
+  ],
+  summary: (p) => `Vp −${formatSI(p.pinchOffVoltage, "V")}`,
+  draw: fieldEffectDraw(false, false),
+};
+
+export const jfetP: ComponentDefinition<"jfetP"> = {
+  type: "jfetP",
+  name: "JFET Kanal-P",
+  category: "Transistor & MOSFET",
+  prefix: "Q",
+  description: "JFET kanal-P normally-on; kanal diputus saat VGS lebih positif dari tegangan pinch-off. Model saklar ideal, tanpa kurva transfer.",
+  pins: transistorPins,
+  defaultProps: { pinchOffVoltage: 2.5, onResistance: 25 },
+  defaultRotation: 0,
+  fields: [
+    { key: "pinchOffVoltage", label: "Tegangan pinch-off (|Vp|)", unit: "V", min: 0.1, max: 20, scale: "linear" },
+    { key: "onResistance", label: "Resistansi kanal saat aktif", unit: "Ω", min: 0.1, max: 1e5, scale: "log" },
+  ],
+  summary: (p) => `Vp −${formatSI(p.pinchOffVoltage, "V")}`,
+  draw: fieldEffectDraw(true, false),
+};
+
+export const igbtN: ComponentDefinition<"igbtN"> = {
+  type: "igbtN",
+  name: "IGBT Kanal-N",
+  category: "Transistor & MOSFET",
+  prefix: "Q",
+  description: "IGBT kanal-N tiga terminal; model saklar ideal yang dikendalikan VGE, bukan model bipolar/ekor arus lengkap.",
+  pins: [
+    { id: "g", name: "Gate", offset: { x: -2, y: 0 } },
+    { id: "c", name: "Collector", offset: { x: 2, y: -1 } },
+    { id: "e", name: "Emitter", offset: { x: 2, y: 1 } },
+  ],
+  defaultProps: { thresholdVoltage: 5, onResistance: 0.1 },
+  defaultRotation: 0,
+  fields: [
+    { key: "thresholdVoltage", label: "Tegangan ambang VGE", unit: "V", min: 1, max: 15, scale: "linear" },
+    { key: "onResistance", label: "Resistansi C-E saat aktif", unit: "Ω", min: 0.001, max: 100, scale: "log" },
+  ],
+  summary: (p) => `VGE ${formatSI(p.thresholdVoltage, "V")}`,
+  draw: fieldEffectDraw(false, true),
+};
+
 export const vccs: ComponentDefinition<"vccs"> = {
   type: "vccs",
   name: "Sumber Arus Terkendali Tegangan (VCCS)",

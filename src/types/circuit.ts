@@ -64,6 +64,9 @@ export interface ComponentPropsMap {
   schottkyDiode: { forwardVoltage: number; onResistance: number; maxCurrent: number };
   tvsDiode: { forwardVoltage: number; onResistance: number; breakdownVoltage: number };
   vccs: { transconductance: number };
+  jfetN: { pinchOffVoltage: number; onResistance: number };
+  jfetP: { pinchOffVoltage: number; onResistance: number };
+  igbtN: { thresholdVoltage: number; onResistance: number };
   switch: { closed: boolean };
   ground: Record<string, never>;
   acVoltageSource: { amplitude: number; frequency: number; offset: number; waveform: WaveformKind };
