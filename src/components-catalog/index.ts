@@ -1,8 +1,8 @@
 import type { ComponentOf, ComponentReading, ComponentType, Point, Rotation, SymbolStyle } from "../types";
 import { CATALOG } from "./registry";
 
-export { CATALOG, COMPONENT_TYPES } from "./registry";
-export type { Catalog } from "./registry";
+export { CATALOG, COMPONENT_TYPES, COMPONENT_CATEGORIES } from "./registry";
+export type { Catalog, ComponentCategoryGroup } from "./registry";
 export { GRID_SIZE, rotatePoint, pinKey, getPins, getBounds } from "./geometry";
 export type { Bounds } from "./geometry";
 

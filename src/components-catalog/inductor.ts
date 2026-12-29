@@ -5,6 +5,7 @@ import { TWO_PIN_HORIZONTAL, leads } from "./symbolUtils";
 export const inductor: ComponentDefinition<"inductor"> = {
   type: "inductor",
   name: "Induktor",
+  category: "Pasif",
   prefix: "L",
   description: "Menahan perubahan arus: V = L x dI/dt",
   pins: TWO_PIN_HORIZONTAL("A", "B"),

@@ -16,11 +16,21 @@ export function computeWireCurrents(
   elementPinKeys: Record<string, readonly [string, string]>,
 ): Record<string, number> {
   const injection: Record<string, number> = {};
+  const addInjection = (pin: string, value: number) => {
+    injection[pin] = (injection[pin] ?? 0) + value;
+  };
   for (const element of netlist.elements) {
     const reading = readings[element.id];
-    const [first, second] = elementPinKeys[element.id];
-    injection[first] = -reading.current;
-    injection[second] = reading.current;
+    if (reading.pinCurrents) {
+      // Arus masuk per pin (mis. transformator): injeksi = -(arus masuk).
+      for (const [pin, entering] of Object.entries(reading.pinCurrents)) addInjection(pin, -entering);
+      continue;
+    }
+    const pair = elementPinKeys[element.id];
+    if (!pair) continue;
+    const [first, second] = pair;
+    addInjection(first, -reading.current);
+    addInjection(second, reading.current);
   }
 
   const groups = new UnionFind();

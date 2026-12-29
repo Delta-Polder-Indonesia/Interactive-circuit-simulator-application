@@ -1,7 +1,9 @@
 import { getPins } from "../components-catalog";
 import type {
   CircuitComponent,
+  ControlledStates,
   DiodeStates,
+  FuseStates,
   Netlist,
   ReactiveState,
   SimulationState,
@@ -40,6 +42,8 @@ export class SimulationEngine {
   private elementPins: Record<string, readonly [string, string]> = {};
   private reactive: ReactiveState = createReactiveState();
   private diodes: DiodeStates = {};
+  private controlled: ControlledStates = {};
+  private fuses: FuseStates = {};
   private time = 0;
   private dt = 0.001;
   private speed = 1;
@@ -92,12 +96,19 @@ export class SimulationEngine {
     this.groundPins = new Set();
     this.elementPins = {};
     for (const component of components) {
-      const pins = getPins(component);
-      if (component.type === "ground") this.groundPins.add(pins[0].key);
-      else this.elementPins[component.id] = [pins[0].key, pins[1].key];
+      if (component.type === "ground") this.groundPins.add(getPins(component)[0].key);
     }
-    const alive = new Set(components.map((c) => c.id));
-    for (const record of [this.reactive.capacitorVoltage, this.reactive.inductorCurrent, this.diodes]) {
+    for (const element of this.netlist.elements) {
+      this.elementPins[element.id] = [element.pinA, element.pinB];
+    }
+    const alive = new Set(this.netlist.elements.map((e) => e.id));
+    for (const record of [
+      this.reactive.capacitorVoltage,
+      this.reactive.inductorCurrent,
+      this.diodes,
+      this.controlled,
+      this.fuses,
+    ]) {
       for (const id of Object.keys(record)) if (!alive.has(id)) delete record[id];
     }
     this.evaluate();
@@ -155,11 +166,19 @@ export class SimulationEngine {
   };
 
   private advance(): StepResult {
-    const result = solveStep(this.netlist, this.reactive, this.diodes, this.dt);
+    const result = solveStep(
+      this.netlist,
+      this.reactive,
+      { diodes: this.diodes, controlled: this.controlled, fuses: this.fuses },
+      this.dt,
+      this.time,
+    );
     if (!result.ok) return result;
     const currents = Object.fromEntries(Object.entries(result.readings).map(([id, r]) => [id, r.current]));
-    commitReactiveState(this.netlist.elements, result.nodeVoltages, currents, this.reactive);
-    this.diodes = result.diodeStates;
+    commitReactiveState(this.netlist.elements, result.nodeVoltages, currents, this.reactive, this.dt);
+    this.diodes = result.switchStates.diodes;
+    this.controlled = result.switchStates.controlled;
+    this.fuses = result.switchStates.fuses;
     this.time += this.dt;
     if (this.time - this.lastSampleTime >= this.sampleInterval - 1e-9) {
       this.publish(result);
@@ -169,7 +188,15 @@ export class SimulationEngine {
   }
 
   private evaluate(): void {
-    this.publish(solveStep(this.netlist, this.reactive, this.diodes, PROBE_DT));
+    this.publish(
+      solveStep(
+        this.netlist,
+        this.reactive,
+        { diodes: this.diodes, controlled: this.controlled, fuses: this.fuses },
+        PROBE_DT,
+        this.time,
+      ),
+    );
     this.notify();
   }
 
@@ -207,11 +234,16 @@ export class SimulationEngine {
       warnings.push({ componentId: null, message: "Belum ada Ground; referensi 0 V dipilih otomatis." });
     }
     if (!result.converged) {
-      warnings.push({ componentId: null, message: "Status dioda tidak konvergen pada langkah ini." });
+      warnings.push({ componentId: null, message: "Status komponen tidak konvergen pada langkah ini." });
     }
     for (const element of this.netlist.elements) {
       const reading = result.readings[element.id];
-      if (reading.overCurrent) {
+      if (element.kind === "fuse" && reading.blown) {
+        warnings.push({
+          componentId: element.id,
+          message: `${element.label}: sekring putus (arus melebihi ${element.rating} A). Tekan Reset untuk mengganti.`,
+        });
+      } else if (reading.overCurrent) {
         warnings.push({
           componentId: element.id,
           message: `${element.label}: arus melebihi batas aman. Tambahkan atau perbesar resistor seri.`,

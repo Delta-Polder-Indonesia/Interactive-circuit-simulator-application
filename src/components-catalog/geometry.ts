@@ -45,8 +45,16 @@ export interface Bounds {
 export function getBounds(component: CircuitComponent): Bounds {
   const horizontal = component.rotation === 0 || component.rotation === 180;
   const isGround = component.type === "ground";
-  const halfW = isGround ? 18 : horizontal ? 34 : 20;
-  const halfH = isGround ? 18 : horizontal ? 20 : 34;
+  const wide =
+    component.type === "transformer" ||
+    component.type === "opamp" ||
+    component.type === "relay" ||
+    component.type.endsWith("Gate") ||
+    component.type === "bufferGate";
+  const baseHalfW = wide ? 46 : 34;
+  const baseHalfH = wide ? 28 : 20;
+  const halfW = isGround ? 18 : horizontal ? baseHalfW : baseHalfH;
+  const halfH = isGround ? 18 : horizontal ? baseHalfH : baseHalfW;
   const { x, y } = component.position;
   return { minX: x - halfW, minY: y - halfH, maxX: x + halfW, maxY: y + halfH };
 }

@@ -6,6 +6,13 @@ export interface ComponentReading {
   /** Daya yang diserap (negatif berarti menyuplai daya). */
   power: number;
   overCurrent: boolean;
+  /** Khusus sekring: true bila sudah putus. */
+  blown?: boolean;
+  /**
+   * Arus yang masuk komponen pada tiap pin (kunci pin -> arus masuk).
+   * Bila ada, dipakai untuk injeksi arus kabel per pin (mis. transformator).
+   */
+  pinCurrents?: Record<string, number>;
 }
 
 export type SolverResult =
@@ -17,14 +24,27 @@ export interface ReactiveState {
   inductorCurrent: Record<string, number>;
 }
 
-export type DiodeStates = Record<string, boolean>;
+/** Keadaan dioda: 0 = mati, 1 = maju, 2 = breakdown (zener). */
+export type DiodeStates = Record<string, number>;
+
+/** Keadaan saklar terkendali (transistor/relai): true = menghantar. */
+export type ControlledStates = Record<string, boolean>;
+
+/** Keadaan sekring: true = putus. */
+export type FuseStates = Record<string, boolean>;
+
+export interface SwitchStates {
+  diodes: DiodeStates;
+  controlled: ControlledStates;
+  fuses: FuseStates;
+}
 
 export type StepResult =
   | {
       ok: true;
       nodeVoltages: number[];
       readings: Record<string, ComponentReading>;
-      diodeStates: DiodeStates;
+      switchStates: SwitchStates;
       converged: boolean;
     }
   | { ok: false; message: string };
