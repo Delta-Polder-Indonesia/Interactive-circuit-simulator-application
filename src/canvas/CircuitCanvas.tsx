@@ -6,7 +6,7 @@ import { formatSI } from "../utils";
 import { CanvasInteraction, DRAG_MIME, wirePaths } from "./canvasInteraction";
 import { drawComponent, drawPinHint } from "./componentRenderer";
 import { drawGrid, snapToGrid, type Size } from "./gridRenderer";
-import { CurrentAnimator, drawWire, getWirePath, voltageColor, ACCENT_COLOR } from "./wireRenderer";
+import { CurrentAnimator, drawWire, getRoutePath, voltageColor, ACCENT_COLOR } from "./wireRenderer";
 
 function renderScene(
   ctx: CanvasRenderingContext2D,
@@ -52,10 +52,17 @@ function renderScene(
   const hovered = interaction.hoveredPin;
   const draft = interaction.wireDraft;
   if (draft && interaction.pointer) {
-    const end = hovered?.position ?? interaction.pointer;
+    const end = hovered?.position ?? snapToGrid(interaction.pointer);
     ctx.setLineDash([6, 4]);
-    drawWire(ctx, getWirePath(draft.from.position, end, draft.bend), ACCENT_COLOR, false);
+    drawWire(ctx, getRoutePath([draft.from.position, ...draft.points, end], draft.bend), ACCENT_COLOR, false);
     ctx.setLineDash([]);
+    // Titik perantara yang sudah dipasang.
+    ctx.fillStyle = ACCENT_COLOR;
+    for (const point of draft.points) {
+      ctx.beginPath();
+      ctx.arc(point.x, point.y, 3, 0, Math.PI * 2);
+      ctx.fill();
+    }
   }
 
   if (selection?.kind === "node") {

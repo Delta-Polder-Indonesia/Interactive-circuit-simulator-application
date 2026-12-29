@@ -2,14 +2,13 @@ import { COMPONENT_TYPES, getBounds, getPins } from "../components-catalog";
 import { circuitActions, getCircuitState, simulationActions } from "../state";
 import type { CircuitComponent, ComponentType, Pin, Point, Wire, WireBend } from "../types";
 import { screenToWorld, snapToGrid, type Size, type Viewport } from "./gridRenderer";
-import { getWirePath } from "./wireRenderer";
+import { getRoutePath } from "./wireRenderer";
 
 export const DRAG_MIME = "application/x-circuit-component";
 
 type Gesture =
   | { kind: "idle" }
   | { kind: "drag"; id: string; grab: Point }
-  | { kind: "wire"; from: Pin; bend: WireBend }
   | { kind: "pan"; last: Point }
   | { kind: "pinch"; distance: number; center: Point };
 
@@ -32,12 +31,22 @@ export function wirePaths(components: CircuitComponent[], wires: Wire[]): Array<
   const positions = new Map(allPins(components).map((pin) => [pin.key, pin.position]));
   return wires.map((wire) => ({
     wire,
-    path: getWirePath(
-      positions.get(`${wire.from.componentId}:${wire.from.pinId}`)!,
-      positions.get(`${wire.to.componentId}:${wire.to.pinId}`)!,
+    path: getRoutePath(
+      [
+        positions.get(`${wire.from.componentId}:${wire.from.pinId}`)!,
+        ...(wire.points ?? []),
+        positions.get(`${wire.to.componentId}:${wire.to.pinId}`)!,
+      ],
       wire.bend,
     ),
   }));
+}
+
+/** Kabel yang sedang dirangkai: mulai dari pin, lalu titik perantara di grid, sampai pin tujuan. */
+interface WireDraft {
+  from: Pin;
+  bend: WireBend;
+  points: Point[];
 }
 
 /** Menyimpan keadaan gestur dan viewport kanvas, serta menerjemahkan input menjadi aksi store. */
@@ -47,9 +56,12 @@ export class CanvasInteraction {
   pointer: Point | null = null;
   private gesture: Gesture = { kind: "idle" };
   private touches = new Map<number, Point>();
+  private draft: WireDraft | null = null;
+  /** True bila tombol ditekan di pin awal dan belum dilepas (seret kabel). */
+  private draftDragging = false;
 
-  get wireDraft(): { from: Pin; bend: WireBend } | null {
-    return this.gesture.kind === "wire" ? this.gesture : null;
+  get wireDraft(): WireDraft | null {
+    return this.draft;
   }
 
   get hoveredPin(): Pin | null {
@@ -104,12 +116,24 @@ export class CanvasInteraction {
       return;
     }
 
+    // Sedang merangkai kabel: klik pin untuk menyelesaikan, klik kosong untuk menambah titik perantara.
+    if (this.draft) {
+      const target = this.hoveredPin;
+      if (target) {
+        if (target.key !== this.draft.from.key) this.finishDraft(target);
+      } else {
+        this.addDraftPoint(world);
+      }
+      return;
+    }
+
     const pin = this.hoveredPin;
     if (pin) {
       const owner = components.find((c) => c.id === pin.componentId)!;
       const horizontal =
         Math.abs(pin.position.x - owner.position.x) > Math.abs(pin.position.y - owner.position.y);
-      this.gesture = { kind: "wire", from: pin, bend: horizontal ? "hv" : "vh" };
+      this.draft = { from: pin, bend: horizontal ? "hv" : "vh", points: [] };
+      this.draftDragging = true;
       circuitActions.select({ kind: "node", pin: { componentId: pin.componentId, pinId: pin.pinId } });
       return;
     }
@@ -166,18 +190,38 @@ export class CanvasInteraction {
   pointerUp(screen: Point, pointerId: number): void {
     this.touches.delete(pointerId);
     this.pointer = screenToWorld(screen, this.viewport);
-    if (this.gesture.kind === "wire") {
+    if (this.draft && this.draftDragging) {
+      // Seret dari pin: lepas di pin lain menyelesaikan kabel; lepas di kosong menambah titik.
+      this.draftDragging = false;
       const target = this.hoveredPin;
-      const { from, bend } = this.gesture;
-      if (target && target.key !== from.key) {
-        circuitActions.addWire(
-          { componentId: from.componentId, pinId: from.pinId },
-          { componentId: target.componentId, pinId: target.pinId },
-          bend,
-        );
+      if (target) {
+        if (target.key !== this.draft.from.key) this.finishDraft(target);
+      } else {
+        this.addDraftPoint(this.pointer);
       }
     }
     this.gesture = { kind: "idle" };
+  }
+
+  private addDraftPoint(world: Point): void {
+    if (!this.draft) return;
+    const point = snapToGrid(world);
+    const last = this.draft.points.at(-1);
+    if (last && last.x === point.x && last.y === point.y) return;
+    this.draft.points.push(point);
+  }
+
+  private finishDraft(target: Pin): void {
+    if (!this.draft) return;
+    const { from, bend, points } = this.draft;
+    circuitActions.addWire(
+      { componentId: from.componentId, pinId: from.pinId },
+      { componentId: target.componentId, pinId: target.pinId },
+      bend,
+      points,
+    );
+    this.draft = null;
+    this.draftDragging = false;
   }
 
   pointerLeave(): void {
@@ -211,6 +255,8 @@ export class CanvasInteraction {
       circuitActions.deleteSelected();
     } else if (key === "escape") {
       this.gesture = { kind: "idle" };
+      this.draft = null;
+      this.draftDragging = false;
       circuitActions.startPlacing(null);
       circuitActions.select(null);
     } else if (key === " " && !target.closest("button")) {

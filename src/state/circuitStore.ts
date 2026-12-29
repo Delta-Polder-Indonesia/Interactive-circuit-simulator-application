@@ -189,7 +189,7 @@ export const circuitActions = {
       setState({ wires: state.wires.filter((w) => w.id !== selection.id), selection: null });
     }
   },
-  addWire(from: PinRef, to: PinRef, bend: WireBend): void {
+  addWire(from: PinRef, to: PinRef, bend: WireBend, points: Point[] = []): void {
     const a = pinKey(from);
     const b = pinKey(to);
     if (a === b) return;
@@ -199,7 +199,7 @@ export const circuitActions = {
       return (x === a && y === b) || (x === b && y === a);
     });
     if (exists) return;
-    const wire: Wire = { id: `w-u${++idCounter}`, from, to, bend };
+    const wire: Wire = { id: `w-u${++idCounter}`, from, to, bend, ...(points.length ? { points } : {}) };
     setState({ wires: [...state.wires, wire], selection: { kind: "wire", id: wire.id } });
   },
   flipWire(id: string): void {

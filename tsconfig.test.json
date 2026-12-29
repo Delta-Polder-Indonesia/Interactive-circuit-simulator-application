@@ -15,6 +15,7 @@
     "src/core/mnaMatrix.ts",
     "src/core/netlistBuilder.ts",
     "src/core/simulationEngine.ts",
-    "src/state/circuitStore.ts"
+    "src/state/circuitStore.ts",
+    "src/canvas/wireRenderer.ts"
   ]
 }

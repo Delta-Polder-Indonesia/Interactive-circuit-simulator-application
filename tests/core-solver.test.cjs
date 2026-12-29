@@ -362,6 +362,25 @@ test("LM317 output follows Vout = 1.25 x (1 + R2/R1) with R1 from OUT to ADJ and
   near(minimum.nodeVoltages[netlistNode(minimum, "U1", "out", build(0))], 1.25, 1e-3);
 });
 
+test("wire waypoints route through grid points with orthogonal segments", () => {
+  const { getRoutePath } = require("../.test-dist/canvas/wireRenderer.js");
+  const path = getRoutePath([{ x: 0, y: 0 }, { x: 40, y: 0 }, { x: 40, y: 40 }], "hv");
+  // Ruas pertama horizontal, lalu titik (40,0) → (40,40) vertikal; tanpa tikungan tambahan.
+  assert.deepEqual(path, [{ x: 0, y: 0 }, { x: 40, y: 0 }, { x: 40, y: 40 }]);
+  // Ruas diagonal dibuat siku-siku dengan urutan `bend`.
+  const elbow = getRoutePath([{ x: 0, y: 0 }, { x: 40, y: 40 }], "vh");
+  assert.deepEqual(elbow, [{ x: 0, y: 0 }, { x: 0, y: 40 }, { x: 40, y: 40 }]);
+  // Titik perantara disimpan di kabel; kabel tanpa titik tetap tanpa field points.
+  circuitActions.addComponent("resistor", { x: 0, y: 0 });
+  circuitActions.addComponent("resistor", { x: 200, y: 0 });
+  const [first, second] = getCircuitState().components.slice(-2);
+  circuitActions.addWire({ componentId: first.id, pinId: "a" }, { componentId: second.id, pinId: "b" }, "hv", [{ x: 100, y: 0 }]);
+  const wire = getCircuitState().wires.at(-1);
+  assert.deepEqual(wire.points, [{ x: 100, y: 0 }]);
+  circuitActions.addWire({ componentId: first.id, pinId: "b" }, { componentId: second.id, pinId: "a" }, "hv");
+  assert.equal(getCircuitState().wires.at(-1).points, undefined);
+});
+
 test("SimulationEngine reset restores a fuse after the overcurrent condition is removed", () => {
   const engine = new SimulationEngine();
   const source = createComponent("voltageSource", "source", "V1", { x: 0, y: 0 }, 90, { voltage: 10 });

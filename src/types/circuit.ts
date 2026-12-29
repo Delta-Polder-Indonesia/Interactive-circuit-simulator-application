@@ -448,6 +448,8 @@ export interface Wire {
   from: PinRef;
   to: PinRef;
   bend: WireBend;
+  /** Titik perantara kabel (koordinat dunia, menempel ke grid). Kosong = jalur satu tikungan. */
+  points?: Point[];
 }
 
 export interface CircuitNode {
