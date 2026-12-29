@@ -44,6 +44,14 @@ export interface PhotodiodeProps { forwardVoltage: number; onResistance: number;
 export interface PhototransistorProps { lightLevel: number; onResistance: number; offResistance: number }
 export interface LdrProps { darkResistance: number; illuminatedResistance: number; lightLevel: number }
 export interface SevenSegmentProps { segmentResistance: number }
+export interface DcVoltageProps { voltage: number }
+export interface DcCurrentProps { current: number }
+export interface AcSourceProps { amplitude: number; frequency: number; offset: number; waveform: WaveformKind }
+export interface BatteryProps { voltage: number; internalResistance: number }
+export interface AmmeterProps { resistance: number }
+export interface VoltmeterProps { internalResistance: number }
+export interface OpampProps { gain: number; saturationVoltage: number }
+export interface CrystalProps { frequency: number; capacitance: number; resistance: number }
 
 export interface ComponentPropsMap {
   resistor: { resistance: number };
@@ -265,6 +273,103 @@ export interface ComponentPropsMap {
   sevenSegmentDp: SevenSegmentProps;
   sevenSegmentAlt: SevenSegmentProps;
   sevenSegmentAlt2: SevenSegmentProps;
+  voltageSourcePlusMinus: DcVoltageProps;
+  voltageSourceCirclePm: DcVoltageProps;
+  voltageSourceDiamond: DcVoltageProps;
+  voltageSourceDiamondPm: DcVoltageProps;
+  voltageSourceBlock: DcVoltageProps;
+  voltageSourceV: DcVoltageProps;
+  currentSourceCircleArrow: DcCurrentProps;
+  currentSourceCircleDown: DcCurrentProps;
+  currentSourceDiamond: DcCurrentProps;
+  acSourceCircle: AcSourceProps;
+  acSourceSquareCircle: AcSourceProps;
+  acSourceTriangleCircle: AcSourceProps;
+  acSourceStepCircle: AcSourceProps;
+  acSourceStepDownCircle: AcSourceProps;
+  acSourcePulseCircle: AcSourceProps;
+  acSourcePulseDownCircle: AcSourceProps;
+  acSourceBlock: AcSourceProps;
+  acSourceInline: AcSourceProps;
+  functionGenerator: AcSourceProps;
+  batteryCell: BatteryProps;
+  batteryStack: BatteryProps;
+  batteryAdjustable: BatteryProps;
+  batteryV: BatteryProps;
+  batteryBlock: BatteryProps;
+  antennaY: AcSourceProps;
+  antennaDipole: AcSourceProps;
+  antennaLoop: AcSourceProps;
+  antennaDiamondLoop: AcSourceProps;
+  antennaMonopole: AcSourceProps;
+  antennaTerminal: AcSourceProps;
+  ammeterArrow: AmmeterProps;
+  ammeterNeedle: AmmeterProps;
+  voltmeterHalf: VoltmeterProps;
+  voltmeterStep: VoltmeterProps;
+  thermistorCircle: ThermistorProps;
+  thermistorArrowCircle: ThermistorProps;
+  opampAnsi: OpampProps;
+  opampComparator: OpampProps;
+  opampWide: OpampProps;
+  opampTrapezoid: OpampProps;
+  opampTrapezoidOut: OpampProps;
+  opampTrapezoidDots: OpampProps;
+  bufferBlock: OpampProps;
+  crystalBars: CrystalProps;
+  crystalCircle: CrystalProps;
+  crystalOval: CrystalProps;
+  crystalHolder: CrystalProps;
+  crystalSmall: CrystalProps;
+  crystalTwin: CrystalProps;
+  fuseCaps: FuseProps;
+  fuseLong: FuseProps;
+  lampStar: LampProps;
+  lampX: LampProps;
+  lampXAlt: LampProps;
+  lampArc: LampProps;
+  lampBlank: LampProps;
+  lampInline: LampProps;
+  speakerHorn: RlLoadProps;
+  headphones: RlLoadProps;
+  speakerD: RlLoadProps;
+  speakerDAlt: RlLoadProps;
+  speakerDAlt2: RlLoadProps;
+  ledDome: DiodeProps;
+  ldrBoxLight: LdrProps;
+  photodiodeCircleArrows: PhotodiodeProps;
+  groundAnsi: Record<string, never>;
+  groundTriangle: Record<string, never>;
+  groundChassis: Record<string, never>;
+  groundDouble: Record<string, never>;
+  groundTriple: Record<string, never>;
+  groundQuad: Record<string, never>;
+  groundMany: Record<string, never>;
+  connectorBowtie: Record<string, never>;
+  connectorDots: Record<string, never>;
+  connectorBlock: Record<string, never>;
+  connectorFork: Record<string, never>;
+  connectorBlade: Record<string, never>;
+  connectorRing: Record<string, never>;
+  connectorPlugOval: Record<string, never>;
+  terminalTUp: Record<string, never>;
+  terminalTDown: Record<string, never>;
+  connectorJumper: SwitchProps;
+  connectorJumperOpen: SwitchProps;
+  socketUsb: Record<string, never>;
+  socketDsub: Record<string, never>;
+  socketBottom: Record<string, never>;
+  socketStrip: Record<string, never>;
+  socketOutlet2: Record<string, never>;
+  socketArc: Record<string, never>;
+  socketOutlet3: Record<string, never>;
+  socketOutlet4: Record<string, never>;
+  socketOutlet5: Record<string, never>;
+  socketOutlet6: Record<string, never>;
+  socketOutlet7: Record<string, never>;
+  terminalBlock4: Record<string, never>;
+  loadVariableBox: LampProps;
+  impedanceLoad: RlLoadProps;
 }
 
 export type ComponentType = keyof ComponentPropsMap;

@@ -62,14 +62,15 @@ Jika ada satu saja commit yang tidak cocok, **hentikan proses** — jangan commi
 
 ## Komponen yang tersedia
 
-Palet komponen dikelompokkan sebagai berikut (51 jenis):
+Palet komponen dikelompokkan sebagai berikut (310 jenis, 8 kategori). Simbol-simbolnya diadopsi dari pustaka komponen elektro (draw.io): setiap gaya simbol (IEC/ANSI/bentuk paket) menjadi entri palet sendiri, dan yang belum punya model khusus memakai model terdekat (resistor/dioda/saklar/sumber/VCVS/RL).
 
-- **Sumber & Daya** — Sumber DC, Sumber AC (sinus/kotak/segitiga), Baterai (dengan resistansi internal), Sumber Arus DC, Sumber Arus AC, Sel Surya, Ground
-- **Pasif** — Resistor, Resistor Variabel, Potensiometer, Kapasitor, Kapasitor Variabel, Induktor, Induktor Variabel, Kristal, Transformator
-- **Aktif & Semikonduktor** — Dioda, Dioda Zener, LED, Fotodioda, Transistor NPN, Transistor PNP, MOSFET-N, MOSFET-P, Op-Amp, Optocoupler, Trioda (Tabung Vakum)
-- **Saklar & Relai** — Saklar, Saklar SPDT, Relai, Sekering
-- **Sensor & Pengukur** — LDR (Fotoresistor), Termistor NTC, Amperemeter, Voltmeter
-- **Beban & Output** — Lampu Pijar, Buzzer, Speaker, Motor DC
+- **Sumber & Daya** — Sumber DC, Sumber AC (sinus/kotak/segitiga), Baterai (dengan resistansi internal), Sumber Arus DC, Sumber Arus AC, Sel Surya, Ground (banyak gaya), Antena (Y/dipol/loop/monopol)
+- **Pasif** — Resistor (banyak gaya, tap, wadah), Resistor Variabel, Potensiometer (geser/putar), Kapasitor (polar, ganda, feedthrough), Kapasitor Variabel, Induktor & Kopling, Kristal (banyak paket), Transformator (inti/lilitan/tap/3-fasa)
+- **Aktif & Semikonduktor** — Dioda & Zener (banyak gaya), DIAC dua arah, LED (panah/lingkaran/kubah), Fotodioda & Fototransistor, Transistor NPN/PNP (banyak gaya), MOSFET-N/P (lingkaran/kanal tebal), Op-Amp & Komparator (banyak gaya), Optocoupler, Tabung Vakum (dioda/trioda ganda/tetroda/pentoda/tabug foto)
+- **Saklar & Relai** — Saklar SPST (pisau/tekan/penyangga/reed, dll.), SPDT, DPDT, Saklar Pemutar (rotary) 2–4 kontak, Relai, Sekering
+- **Sensor & Pengukur** — LDR (Fotoresistor, banyak gaya), Termistor NTC, Amperemeter (termasuk jarum), Voltmeter
+- **Beban & Output** — Lampu Pijar (banyak gaya), Buzzer, Speaker, Headphone, Motor DC, Display Seven-Segment, Beban Impedansi/Variabel
 - **Logika Digital** — Gerbang AND, OR, NAND, NOR, XOR, XNOR, NOT, Buffer, Flip-Flop D, JK, SR, dan T
+- **Terminal & Konektor** — Terminal T/garpu/pisau, konektor & steker, jumper, blok terminal, soket (USB, D-Sub, stopkontak)
 
 Transistor, relai, op-amp, optocoupler, trioda, dan gerbang logika/flip-flop memakai model ideal yang disederhanakan (saklar terkendali untuk transistor/relai/optocoupler/trioda, VCVS untuk op-amp, sumber tegangan logika untuk gerbang; flip-flop D/JK/T dipicu tepi naik clock dan SR adalah latch peka level) — lihat deskripsi tiap komponen di palet/inspector. Sekering putus otomatis bila arus melebihi rating (tekan **Reset** untuk mengganti).
