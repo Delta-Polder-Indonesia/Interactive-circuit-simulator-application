@@ -49,6 +49,7 @@ import {
   GROUND_VARIANT_TYPES,
   IMPEDANCE_LOAD_TYPES,
   LAMP_VARIANT_TYPES,
+  LED_DOME_TYPES,
   LDR_SOURCE_VARIANT_TYPES,
   LOAD_BOX_TYPES,
   OPAMP_VARIANT_TYPES,
@@ -313,6 +314,10 @@ function toElements(component: CircuitComponent, pins: Pin[], nodeOf: PinNode): 
   if (SPEAKER_VARIANT_TYPES.has(component.type) || IMPEDANCE_LOAD_TYPES.has(component.type)) {
     const p = component.props as { resistance: number; inductance: number };
     return [two("", pins[0], pins[1], { kind: "rlLoad", resistance: p.resistance, inductance: p.inductance })];
+  }
+  if (LED_DOME_TYPES.has(component.type)) {
+    const p = component.props as { forwardVoltage: number; onResistance: number; maxCurrent: number };
+    return [two("", pins[0], pins[1], { kind: "diode", ...p })];
   }
   if (PHOTODIODE_CIRCLE_TYPES.has(component.type)) {
     const p = component.props as { forwardVoltage: number; onResistance: number; shortCircuitCurrent: number; lightLevel: number };

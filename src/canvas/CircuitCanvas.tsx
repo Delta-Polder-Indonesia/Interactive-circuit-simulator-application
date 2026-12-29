@@ -29,6 +29,7 @@ function renderScene(
 
   const fullScale = Math.min(24, Math.max(5, ...Object.values(simulation.pinVoltages).map(Math.abs)));
   const paths = wirePaths(components, wires);
+  animator.retain(paths.map(({ wire }) => wire.id));
   for (const { wire, path } of paths) {
     const voltage = simulation.pinVoltages[`${wire.from.componentId}:${wire.from.pinId}`] ?? 0;
     drawWire(ctx, path, voltageColor(voltage, fullScale), selection?.kind === "wire" && selection.id === wire.id);

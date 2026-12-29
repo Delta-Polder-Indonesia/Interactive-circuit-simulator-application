@@ -1,5 +1,6 @@
 import { useState } from "react";
 import { CATALOG, pinKey } from "../../components-catalog";
+import { SWITCH_VARIANT_TYPES } from "../../components-catalog/variants-switch";
 import { circuitActions, useCircuitStore, useSimulationState } from "../../state";
 import type { CircuitComponent, ComponentPropsMap, ComponentType } from "../../types";
 import { formatSI, parseSI } from "../../utils";
@@ -159,6 +160,8 @@ function ComponentPanel({ component }: { component: CircuitComponent }) {
     "bufferGate",
   ].includes(component.type);
   const sign = isSource ? -1 : 1;
+  const isSwitch = component.type === "switch" || SWITCH_VARIANT_TYPES.has(component.type);
+  const switchClosed = isSwitch ? (component.props as { closed: boolean }).closed : false;
 
   return (
     <div className="space-y-3">
@@ -194,18 +197,18 @@ function ComponentPanel({ component }: { component: CircuitComponent }) {
           </p>
         ))}
 
-      {component.type === "switch" && (
+      {isSwitch && (
         <button
           type="button"
-          aria-pressed={component.props.closed}
+          aria-pressed={switchClosed}
           onClick={() => circuitActions.toggleSwitch(component.id)}
           className={`w-full border py-2 text-xs font-medium ${
-            component.props.closed
+            switchClosed
               ? "border-orange-700 bg-orange-700 text-white"
               : "border-zinc-300 bg-white text-zinc-800"
           }`}
         >
-          {component.props.closed ? "ON (tertutup) - klik untuk membuka" : "OFF (terbuka) - klik untuk menutup"}
+          {switchClosed ? "ON (tertutup) - klik untuk membuka" : "OFF (terbuka) - klik untuk menutup"}
         </button>
       )}
 
