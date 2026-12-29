@@ -92,6 +92,9 @@ jobs:
       - name: Install dependencies
         run: npm ci
 
+      - name: Audit dependensi
+        run: npm audit --audit-level=high
+
       - name: Typecheck
         run: npm run typecheck
 
