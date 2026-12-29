@@ -181,3 +181,40 @@ test("new catalog components map to the intended electrical netlist models", () 
   assert.equal(autotransformer.pinB, autotransformer.pinD);
   assert.equal(autotransformer.turnsRatio, 0.5);
 });
+
+test("Schottky diode uses its low forward drop and current rating", () => {
+  const result = solve([
+    { id: "supply", label: "V", kind: "voltageSource", a: 1, b: 0, pinA: "supply:p", pinB: "supply:n", voltage: 1 },
+    { id: "series", label: "R", kind: "resistor", a: 1, b: 2, pinA: "series:a", pinB: "series:b", resistance: 10 },
+    { id: "schottky", label: "Dsch", kind: "diode", a: 2, b: 0, pinA: "schottky:a", pinB: "schottky:k", forwardVoltage: 0.3, onResistance: 0.5, maxCurrent: 2 },
+  ], 3);
+  assert.equal(result.ok, true);
+  if (!result.ok) return;
+  assert.equal(result.converged, true);
+  assert.equal(result.switchStates.diodes.schottky, 1);
+  near(result.nodeVoltages[2], 1 / 3, 1e-4);
+  near(result.readings.schottky.current, 1 / 15, 1e-4);
+  assert.equal(result.readings.schottky.overCurrent, false);
+});
+
+test("normally-on P-channel JFET cuts off when its gate is positive to source", () => {
+  const runP = (gateVoltage) => solve([
+    { id: "gate", label: "Vg", kind: "voltageSource", a: 1, b: 0, pinA: "gate:p", pinB: "gate:n", voltage: gateVoltage },
+    { id: "supply", label: "Vd", kind: "voltageSource", a: 2, b: 0, pinA: "supply:p", pinB: "supply:n", voltage: 10 },
+    { id: "load", label: "R", kind: "resistor", a: 2, b: 3, pinA: "load:a", pinB: "load:b", resistance: 100 },
+    { id: "jfetP", label: "Jp", kind: "controlledSwitch", a: 3, b: 0, pinA: "jfetP:d", pinB: "jfetP:s", controlA: 0, controlB: 1, threshold: -2, onResistance: 10 },
+  ], 4);
+  const on = runP(0);
+  assert.equal(on.ok, true);
+  if (!on.ok) return;
+  assert.equal(on.converged, true);
+  assert.equal(on.switchStates.controlled.jfetP, true);
+  near(on.readings.jfetP.current, 10 / 110, 1e-4);
+
+  const off = runP(3);
+  assert.equal(off.ok, true);
+  if (!off.ok) return;
+  assert.equal(off.converged, true);
+  assert.equal(Boolean(off.switchStates.controlled.jfetP), false);
+  near(off.readings.jfetP.current, 0, 1e-7);
+});
