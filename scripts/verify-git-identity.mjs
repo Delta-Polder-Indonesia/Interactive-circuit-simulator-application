@@ -8,6 +8,13 @@
  *   - Committer name  : Delta-Polder-Indonesia
  *   - Committer email : anakkostbgusop2@gmail.com
  *
+ * Pengecualian committer (sempit): author tetap wajib persis tanpa
+ * pengecualian. Committer boleh berupa identitas noreply GitHub
+ * (`noreply@github.com` / `*@users.noreply.github.com`) karena GitHub
+ * yang menetapkannya otomatis saat PR di-merge (rebase/squash/merge) —
+ * committer seperti itu di luar kendali author commit. Committer manusia
+ * lain (email biasa milik orang lain) tetap GAGAL.
+ *
  * Dilarang mencantumkan nama/email AI, bot, Arena, dsb. serta trailer
  * `Co-authored-by:` apa pun pada pesan commit.
  *
@@ -101,8 +108,19 @@ function readCommit(sha) {
   };
 }
 
+// Committer yang ditetapkan GitHub secara otomatis saat PR di-merge
+// (web-flow / akun merger) selalu berupa alamat noreply GitHub.
+function isGitHubMergeCommitter(email) {
+  const normalized = email.trim().toLowerCase();
+  return (
+    normalized === "noreply@github.com" ||
+    normalized.endsWith("@users.noreply.github.com")
+  );
+}
+
 function verifyCommit(commit) {
   const errors = [];
+  const warnings = [];
   const check = (field, actual, expected) => {
     if (actual !== expected) {
       errors.push(
@@ -111,10 +129,25 @@ function verifyCommit(commit) {
     }
   };
 
+  // Author wajib persis identitas pemilik — tanpa pengecualian.
   check("author name", commit.authorName, EXPECTED_NAME);
   check("author email", commit.authorEmail, EXPECTED_EMAIL);
-  check("committer name", commit.committerName, EXPECTED_NAME);
-  check("committer email", commit.committerEmail, EXPECTED_EMAIL);
+
+  // Committer wajib persis identitas pemilik, kecuali identitas noreply
+  // GitHub yang ditetapkan otomatis saat PR di-merge (lihat header file).
+  if (
+    commit.committerName === EXPECTED_NAME &&
+    commit.committerEmail === EXPECTED_EMAIL
+  ) {
+    // Committer persis pemilik — tidak ada catatan.
+  } else if (isGitHubMergeCommitter(commit.committerEmail)) {
+    warnings.push(
+      `  ⚠ committer "${commit.committerName} <${commit.committerEmail}>" adalah identitas noreply GitHub hasil merge PR (author tetap wajib pemilik)`,
+    );
+  } else {
+    check("committer name", commit.committerName, EXPECTED_NAME);
+    check("committer email", commit.committerEmail, EXPECTED_EMAIL);
+  }
 
   if (/^Co-authored-by\s*:/im.test(commit.message)) {
     errors.push(
@@ -127,7 +160,7 @@ function verifyCommit(commit) {
     );
   }
 
-  return errors;
+  return { errors, warnings };
 }
 
 function main() {
@@ -156,15 +189,17 @@ function main() {
   let failures = 0;
   for (const sha of commits) {
     const commit = readCommit(sha);
-    const errors = verifyCommit(commit);
+    const { errors, warnings } = verifyCommit(commit);
     if (errors.length > 0) {
       failures++;
       console.error(`\n✗ ${sha.slice(0, 12)} TIDAK cocok:`);
       for (const line of errors) console.error(line);
+      for (const line of warnings) console.error(line);
     } else {
       console.log(
         `✓ ${sha.slice(0, 12)}  ${commit.authorName} <${commit.authorEmail}>`,
       );
+      for (const line of warnings) console.log(line);
     }
   }
 
