@@ -36,6 +36,14 @@ export interface SpdtProps { position: "NO" | "NC" }
 export interface LampProps { resistance: number }
 export interface FuseProps { rating: number; resistance: number }
 export interface DiodeProps { forwardVoltage: number; onResistance: number; maxCurrent: number }
+export interface ZenerProps { forwardVoltage: number; onResistance: number; breakdownVoltage: number }
+export interface BjtProps { thresholdVoltage: number; onResistance: number }
+export interface MosfetProps { thresholdVoltage: number; onResistance: number }
+export interface TriodeProps { thresholdVoltage: number; onResistance: number }
+export interface PhotodiodeProps { forwardVoltage: number; onResistance: number; shortCircuitCurrent: number; lightLevel: number }
+export interface PhototransistorProps { lightLevel: number; onResistance: number; offResistance: number }
+export interface LdrProps { darkResistance: number; illuminatedResistance: number; lightLevel: number }
+export interface SevenSegmentProps { segmentResistance: number }
 
 export interface ComponentPropsMap {
   resistor: { resistance: number };
@@ -205,6 +213,58 @@ export interface ComponentPropsMap {
   rotarySwitchY: RotaryProps;
   rotarySwitchCircle: RotaryProps;
   rotarySwitchCross: RotaryProps;
+  diodeFilled: DiodeProps;
+  diodePlain: DiodeProps;
+  diodeSerif: DiodeProps;
+  diodeDoubleBar: DiodeProps;
+  diodeTunnel: DiodeProps;
+  ledArrowSingle: DiodeProps;
+  ledArrowDouble: DiodeProps;
+  ledArrowDoubleAlt: DiodeProps;
+  ledArrowsOut: DiodeProps;
+  ledCircle: DiodeProps;
+  ledHalfCircle: DiodeProps;
+  bidirectionalDiode: DiodeProps;
+  bidirectionalDiodeAlt: DiodeProps;
+  vacuumDiode: DiodeProps;
+  zenerHookLeft: ZenerProps;
+  zenerHookRight: ZenerProps;
+  zenerHookAlt: ZenerProps;
+  bidirectionalZener: ZenerProps;
+  transistorNpnCircle: BjtProps;
+  transistorNpnPlain: BjtProps;
+  transistorPnpCircle: BjtProps;
+  transistorPnpPlain: BjtProps;
+  mosfetNBarrier: MosfetProps;
+  mosfetPBarrier: MosfetProps;
+  mosfetCircleN1: MosfetProps;
+  mosfetCircleN2: MosfetProps;
+  mosfetCircleN3: MosfetProps;
+  mosfetCircleN4: MosfetProps;
+  mosfetCircleN5: MosfetProps;
+  mosfetCircleN6: MosfetProps;
+  mosfetCircleN7: MosfetProps;
+  mosfetCircleN8: MosfetProps;
+  mosfetCircleN9: MosfetProps;
+  mosfetCircleP1: MosfetProps;
+  mosfetNChannel: MosfetProps;
+  mosfetNChannelAlt: MosfetProps;
+  mosfetPChannel: MosfetProps;
+  mosfetPChannelAlt: MosfetProps;
+  photodiodeAlt: PhotodiodeProps;
+  vacuumPhototube: PhotodiodeProps;
+  phototransistor: PhototransistorProps;
+  ldrCircle: LdrProps;
+  ldrBoxPosts: LdrProps;
+  ldrZigzagCircle: LdrProps;
+  vacuumDualTriode: TriodeProps;
+  vacuumTetrode: TriodeProps;
+  vacuumPentode: TriodeProps;
+  vacuumPentodeAlt: TriodeProps;
+  sevenSegment: SevenSegmentProps;
+  sevenSegmentDp: SevenSegmentProps;
+  sevenSegmentAlt: SevenSegmentProps;
+  sevenSegmentAlt2: SevenSegmentProps;
 }
 
 export type ComponentType = keyof ComponentPropsMap;

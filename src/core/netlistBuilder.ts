@@ -18,6 +18,24 @@ import {
   SPDT_VARIANT_TYPES,
   SWITCH_VARIANT_TYPES,
 } from "../components-catalog/variants-switch";
+import {
+  BIDIRECTIONAL_DIODE_TYPES,
+  BIDIRECTIONAL_ZENER_TYPES,
+  BJT_N_VARIANT_TYPES,
+  BJT_P_VARIANT_TYPES,
+  DIODE_VARIANT_TYPES,
+  DUAL_TRIODE_TYPES,
+  LDR_VARIANT_TYPES,
+  MOSFET_N_VARIANT_TYPES,
+  MOSFET_P_VARIANT_TYPES,
+  MULTIGRID_TUBE_TYPES,
+  PHOTODIODE_VARIANT_TYPES,
+  PHOTOTRANSISTOR_TYPES,
+  PHOTOTUBE_TYPES,
+  SEVSEG_TYPES,
+  TUBE_DIODE_TYPES,
+  ZENER_VARIANT_TYPES,
+} from "../components-catalog/variants-semiconductor";
 import type {
   CircuitComponent,
   CircuitNode,
@@ -143,6 +161,88 @@ function toElements(component: CircuitComponent, pins: Pin[], nodeOf: PinNode): 
     return pins
       .filter((pin) => pin.pinId !== "com")
       .map((pin) => two(`throw-${pin.pinId}`, byId("com"), pin, { kind: "switch", closed: pos === pin.pinId }));
+  }
+  if (DIODE_VARIANT_TYPES.has(component.type) || TUBE_DIODE_TYPES.has(component.type)) {
+    const p = component.props as { forwardVoltage: number; onResistance: number; maxCurrent: number };
+    return [two("", pins[0], pins[1], { kind: "diode", ...p })];
+  }
+  if (BIDIRECTIONAL_DIODE_TYPES.has(component.type)) {
+    const p = component.props as { forwardVoltage: number; onResistance: number; maxCurrent: number };
+    return [
+      two("", pins[0], pins[1], { kind: "diode", ...p }),
+      two("rev", pins[1], pins[0], { kind: "diode", ...p }),
+    ];
+  }
+  if (ZENER_VARIANT_TYPES.has(component.type)) {
+    const p = component.props as { forwardVoltage: number; onResistance: number; breakdownVoltage: number };
+    return [two("", pins[0], pins[1], { kind: "diode", ...p, maxCurrent: null })];
+  }
+  if (BIDIRECTIONAL_ZENER_TYPES.has(component.type)) {
+    const p = component.props as { forwardVoltage: number; onResistance: number; breakdownVoltage: number };
+    return [
+      two("", pins[0], pins[1], { kind: "diode", ...p, maxCurrent: null }),
+      two("rev", pins[1], pins[0], { kind: "diode", ...p, maxCurrent: null }),
+    ];
+  }
+  if (BJT_N_VARIANT_TYPES.has(component.type)) {
+    const p = component.props as { thresholdVoltage: number; onResistance: number };
+    return [two("ce", byId("c"), byId("e"), { kind: "controlledSwitch", controlA: nodeOf(byId("b")), controlB: nodeOf(byId("e")), threshold: p.thresholdVoltage, onResistance: p.onResistance })];
+  }
+  if (BJT_P_VARIANT_TYPES.has(component.type)) {
+    const p = component.props as { thresholdVoltage: number; onResistance: number };
+    return [two("ce", byId("c"), byId("e"), { kind: "controlledSwitch", controlA: nodeOf(byId("e")), controlB: nodeOf(byId("b")), threshold: p.thresholdVoltage, onResistance: p.onResistance })];
+  }
+  if (MOSFET_N_VARIANT_TYPES.has(component.type)) {
+    const p = component.props as { thresholdVoltage: number; onResistance: number };
+    return [two("ds", byId("d"), byId("s"), { kind: "controlledSwitch", controlA: nodeOf(byId("g")), controlB: nodeOf(byId("s")), threshold: p.thresholdVoltage, onResistance: p.onResistance })];
+  }
+  if (MOSFET_P_VARIANT_TYPES.has(component.type)) {
+    const p = component.props as { thresholdVoltage: number; onResistance: number };
+    return [two("ds", byId("d"), byId("s"), { kind: "controlledSwitch", controlA: nodeOf(byId("s")), controlB: nodeOf(byId("g")), threshold: p.thresholdVoltage, onResistance: p.onResistance })];
+  }
+  if (PHOTODIODE_VARIANT_TYPES.has(component.type) || PHOTOTUBE_TYPES.has(component.type)) {
+    const p = component.props as { forwardVoltage: number; onResistance: number; shortCircuitCurrent: number; lightLevel: number };
+    return [two("", pins[0], pins[1], { kind: "photodiode", forwardVoltage: p.forwardVoltage, onResistance: p.onResistance, photoCurrent: (p.shortCircuitCurrent * p.lightLevel) / 100 })];
+  }
+  if (LDR_VARIANT_TYPES.has(component.type)) {
+    const p = component.props as { darkResistance: number; illuminatedResistance: number; lightLevel: number };
+    const t = Math.min(1, Math.max(0, p.lightLevel / 100));
+    const resistance = Math.exp(Math.log(p.darkResistance) * (1 - t) + Math.log(p.illuminatedResistance) * t);
+    return [two("", pins[0], pins[1], { kind: "resistor", resistance: clampResistance(resistance) })];
+  }
+  if (PHOTOTRANSISTOR_TYPES.has(component.type)) {
+    const p = component.props as { lightLevel: number; onResistance: number; offResistance: number };
+    const t = Math.min(1, Math.max(0, p.lightLevel / 100));
+    const resistance = Math.exp(Math.log(p.offResistance) * (1 - t) + Math.log(p.onResistance) * t);
+    return [two("", byId("c"), byId("e"), { kind: "resistor", resistance: clampResistance(resistance) })];
+  }
+  if (DUAL_TRIODE_TYPES.has(component.type)) {
+    const p = component.props as { thresholdVoltage: number; onResistance: number };
+    const cathode = byId("cathode");
+    return [
+      two("", byId("p1"), cathode, { kind: "controlledSwitch", controlA: nodeOf(byId("g1")), controlB: nodeOf(cathode), threshold: p.thresholdVoltage, onResistance: p.onResistance }),
+      two("2", byId("p2"), cathode, { kind: "controlledSwitch", controlA: nodeOf(byId("g2")), controlB: nodeOf(cathode), threshold: p.thresholdVoltage, onResistance: p.onResistance }),
+    ];
+  }
+  if (MULTIGRID_TUBE_TYPES.has(component.type)) {
+    const p = component.props as { thresholdVoltage: number; onResistance: number };
+    const cathode = byId("cathode");
+    const elements: NetlistElement[] = [
+      two("", byId("plate"), cathode, { kind: "controlledSwitch", controlA: nodeOf(byId("g1")), controlB: nodeOf(cathode), threshold: p.thresholdVoltage, onResistance: p.onResistance }),
+    ];
+    for (const pin of pins) {
+      if (pin.pinId.startsWith("g") && pin.pinId !== "g1") {
+        elements.push(two(`r${pin.pinId}`, pin, cathode, { kind: "resistor", resistance: 1e6 }));
+      }
+    }
+    return elements;
+  }
+  if (SEVSEG_TYPES.has(component.type)) {
+    const resistance = (component.props as { segmentResistance: number }).segmentResistance;
+    const common = byId("com");
+    return pins
+      .filter((pin) => pin.pinId !== "com")
+      .map((pin, i) => two(i === 0 ? "" : `seg-${pin.pinId}`, common, pin, { kind: "resistor", resistance }));
   }
 
   switch (component.type) {
