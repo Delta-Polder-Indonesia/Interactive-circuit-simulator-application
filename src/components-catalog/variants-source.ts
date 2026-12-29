@@ -1320,6 +1320,63 @@ export const impedanceLoad: ComponentDefinition<"impedanceLoad"> = {
   },
 };
 
+
+// ============================== IC VOLTAGE REGULATOR ==============================
+
+const REGULATOR_FIELDS = [
+  { key: "outputVoltage", label: "Tegangan output", unit: "V", min: 0.5, max: 37, scale: "log" },
+] as const;
+
+function regulatorDraw(tag: string, bottomLabel: string): DrawFn {
+  return (ctx, s) => {
+    ctx.beginPath();
+    ctx.rect(-16, -12, 32, 26);
+    ctx.fillStyle = s.paper;
+    ctx.fill();
+    ctx.strokeStyle = s.ink;
+    ctx.stroke();
+    line(ctx, [[-20, -20], [-9, -20], [-9, -12]], s.leadA);
+    line(ctx, [[9, -12], [9, -20], [20, -20]], s.leadB);
+    line(ctx, [[0, 14], [0, 20]], s.leadB);
+    symbolText(ctx, "IN", -20, -25, 10, s.ink);
+    symbolText(ctx, "OUT", 20, -25, 10, s.ink);
+    symbolText(ctx, bottomLabel, 0, 30, 10, s.ink);
+    symbolText(ctx, tag, 0, 4, 13, s.ink);
+  };
+}
+
+function regulatorVariant<K extends ComponentType>(
+  type: K, name: string, tag: string, description: string, bottomId: string, bottomName: string, bottomLabel: string, defaultVoltage: number, negative: boolean,
+): ComponentDefinition<K> {
+  return {
+    type, name, category: "Aktif & Semikonduktor", prefix: "IC", description,
+    pins: [
+      { id: "in", name: "Input", offset: { x: -1, y: -1 } },
+      { id: "out", name: "Output", offset: { x: 1, y: -1 } },
+      { id: bottomId, name: bottomName, offset: { x: 0, y: 1 } },
+    ],
+    defaultProps: { outputVoltage: defaultVoltage },
+    defaultRotation: 0,
+    fields: [...REGULATOR_FIELDS],
+    summary: (p: { outputVoltage: number }) => (negative ? `−${formatSI(p.outputVoltage, "V")}` : formatSI(p.outputVoltage, "V")),
+    draw: (ctx: CanvasRenderingContext2D, _p: unknown, style: SymbolStyle) => regulatorDraw(tag, bottomLabel)(ctx, style),
+  } as unknown as ComponentDefinition<K>;
+}
+
+export const voltageRegulator = regulatorVariant("voltageRegulator", "IC Voltage Regulator (Tetap)", "7805",
+  "IC regulator tegangan tetap (mis. 7805): output dijaga pada tegangan pilihan selama Vin cukup; bila Vin kurang, output mengikuti Vin (dropout). Hubungkan pin GND ke ground",
+  "gnd", "Ground", "GND", 5, false);
+export const voltageRegulatorAdjustable = regulatorVariant("voltageRegulatorAdjustable", "IC Voltage Regulator (Adjustable)", "LM317",
+  "IC regulator tegangan adjustable (mis. LM317): atur tegangan output lewat inspector; hubungkan ADJ ke ground atau ke pembagi resistor dari output",
+  "adj", "Adjust", "ADJ", 3.3, false);
+export const voltageRegulatorNegative = regulatorVariant("voltageRegulatorNegative", "IC Voltage Regulator (Negatif)", "79xx",
+  "IC regulator tegangan negatif tetap (mis. 79xx): output negatif dijaga selama Vin cukup negatif. Hubungkan pin GND ke ground",
+  "gnd", "Ground", "GND", 5, true);
+
+export const VOLTAGE_REGULATOR_TYPES = new Set<string>([
+  "voltageRegulator", "voltageRegulatorAdjustable", "voltageRegulatorNegative",
+]);
+
 // ============================== SET KELUARGA ==============================
 
 export const VOLTAGE_SOURCE_VARIANT_TYPES = new Set<string>([

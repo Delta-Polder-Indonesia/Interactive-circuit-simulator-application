@@ -52,6 +52,7 @@ export interface AmmeterProps { resistance: number }
 export interface VoltmeterProps { internalResistance: number }
 export interface OpampProps { gain: number; saturationVoltage: number }
 export interface CrystalProps { frequency: number; capacitance: number; resistance: number }
+export interface VoltageRegulatorProps { outputVoltage: number }
 
 export interface ComponentPropsMap {
   resistor: { resistance: number };
@@ -370,6 +371,9 @@ export interface ComponentPropsMap {
   terminalBlock4: Record<string, never>;
   loadVariableBox: LampProps;
   impedanceLoad: RlLoadProps;
+  voltageRegulator: VoltageRegulatorProps;
+  voltageRegulatorAdjustable: VoltageRegulatorProps;
+  voltageRegulatorNegative: VoltageRegulatorProps;
 }
 
 export type ComponentType = keyof ComponentPropsMap;

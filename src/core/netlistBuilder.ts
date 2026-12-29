@@ -59,6 +59,7 @@ import {
   THERMISTOR_CIRCLE_TYPES,
   VOLTAGE_SOURCE_VARIANT_TYPES,
   VOLTMETER_VARIANT_TYPES,
+  VOLTAGE_REGULATOR_TYPES,
 } from "../components-catalog/variants-source";
 import type {
   CircuitComponent,
@@ -322,6 +323,18 @@ function toElements(component: CircuitComponent, pins: Pin[], nodeOf: PinNode): 
     const t = Math.min(1, Math.max(0, p.lightLevel / 100));
     const resistance = Math.exp(Math.log(p.darkResistance) * (1 - t) + Math.log(p.illuminatedResistance) * t);
     return [two("", pins[0], pins[1], { kind: "resistor", resistance: clampResistance(resistance) })];
+  }
+  if (VOLTAGE_REGULATOR_TYPES.has(component.type)) {
+    const p = component.props as { outputVoltage: number };
+    const negative = component.type === "voltageRegulatorNegative";
+    const refPin = component.type === "voltageRegulatorAdjustable" ? byId("adj") : byId("gnd");
+    return [two("", byId("out"), refPin, {
+      kind: "vcvs",
+      controlP: negative ? nodeOf(refPin) : nodeOf(byId("in")),
+      controlN: negative ? nodeOf(byId("in")) : nodeOf(refPin),
+      gain: negative ? -1 : 1,
+      saturationVoltage: Math.abs(p.outputVoltage),
+    })];
   }
   if (GROUND_VARIANT_TYPES.has(component.type)) {
     return [];

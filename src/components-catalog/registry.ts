@@ -317,6 +317,9 @@ import {
   terminalBlock4,
   loadVariableBox,
   impedanceLoad,
+  voltageRegulator,
+  voltageRegulatorAdjustable,
+  voltageRegulatorNegative,
 } from "./variants-source";
 
 export type Catalog = { [K in ComponentType]: ComponentDefinition<K> };
@@ -632,6 +635,9 @@ export const CATALOG: Catalog = {
   terminalBlock4,
   loadVariableBox,
   impedanceLoad,
+  voltageRegulator,
+  voltageRegulatorAdjustable,
+  voltageRegulatorNegative,
 };
 
 export const PIN_DEFINITIONS: Record<ComponentType, readonly PinDefinition[]> = {
@@ -945,6 +951,9 @@ export const PIN_DEFINITIONS: Record<ComponentType, readonly PinDefinition[]> = 
   terminalBlock4: terminalBlock4.pins,
   loadVariableBox: loadVariableBox.pins,
   impedanceLoad: impedanceLoad.pins,
+  voltageRegulator: voltageRegulator.pins,
+  voltageRegulatorAdjustable: voltageRegulatorAdjustable.pins,
+  voltageRegulatorNegative: voltageRegulatorNegative.pins,
 };
 
 export interface ComponentCategoryGroup {
@@ -970,7 +979,7 @@ export const COMPONENT_CATEGORIES: readonly ComponentCategoryGroup[] = [
     name: "Aktif & Semikonduktor",
     types: [
       "diode", "zenerDiode", "led", "photodiode", "bjtNpn", "bjtPnp",
-      "mosfetN", "mosfetP", "opamp", "optocoupler", "triode", "diodeFilled", "diodePlain", "diodeSerif", "diodeDoubleBar", "diodeTunnel", "ledArrowSingle", "ledArrowDouble", "ledArrowDoubleAlt", "ledArrowsOut", "ledCircle", "ledHalfCircle", "bidirectionalDiode", "bidirectionalDiodeAlt", "vacuumDiode", "zenerHookLeft", "zenerHookRight", "zenerHookAlt", "bidirectionalZener", "transistorNpnCircle", "transistorNpnPlain", "transistorPnpCircle", "transistorPnpPlain", "mosfetNBarrier", "mosfetPBarrier", "mosfetCircleN1", "mosfetCircleN2", "mosfetCircleN3", "mosfetCircleN4", "mosfetCircleN5", "mosfetCircleN6", "mosfetCircleN7", "mosfetCircleN8", "mosfetCircleN9", "mosfetCircleP1", "mosfetNChannel", "mosfetNChannelAlt", "mosfetPChannel", "mosfetPChannelAlt", "photodiodeAlt", "vacuumPhototube", "phototransistor", "vacuumDualTriode", "vacuumTetrode", "vacuumPentode", "vacuumPentodeAlt", "opampAnsi", "opampComparator", "opampWide", "opampTrapezoid", "opampTrapezoidOut", "opampTrapezoidDots", "bufferBlock", "ledDome", "photodiodeCircleArrows",
+      "mosfetN", "mosfetP", "opamp", "optocoupler", "triode", "diodeFilled", "diodePlain", "diodeSerif", "diodeDoubleBar", "diodeTunnel", "ledArrowSingle", "ledArrowDouble", "ledArrowDoubleAlt", "ledArrowsOut", "ledCircle", "ledHalfCircle", "bidirectionalDiode", "bidirectionalDiodeAlt", "vacuumDiode", "zenerHookLeft", "zenerHookRight", "zenerHookAlt", "bidirectionalZener", "transistorNpnCircle", "transistorNpnPlain", "transistorPnpCircle", "transistorPnpPlain", "mosfetNBarrier", "mosfetPBarrier", "mosfetCircleN1", "mosfetCircleN2", "mosfetCircleN3", "mosfetCircleN4", "mosfetCircleN5", "mosfetCircleN6", "mosfetCircleN7", "mosfetCircleN8", "mosfetCircleN9", "mosfetCircleP1", "mosfetNChannel", "mosfetNChannelAlt", "mosfetPChannel", "mosfetPChannelAlt", "photodiodeAlt", "vacuumPhototube", "phototransistor", "vacuumDualTriode", "vacuumTetrode", "vacuumPentode", "vacuumPentodeAlt", "opampAnsi", "opampComparator", "opampWide", "opampTrapezoid", "opampTrapezoidOut", "opampTrapezoidDots", "bufferBlock", "ledDome", "photodiodeCircleArrows", "voltageRegulator", "voltageRegulatorAdjustable", "voltageRegulatorNegative",
     ],
   },
   {
