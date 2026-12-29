@@ -1,4 +1,4 @@
-import { useEffect, useRef, type DragEvent, type PointerEvent } from "react";
+import { useEffect, useRef, useState, type DragEvent, type PointerEvent } from "react";
 import { createComponent, getPins } from "../components-catalog";
 import { getCircuitState, simulationSource, useCircuitStore } from "../state";
 import type { CircuitComponent, Point } from "../types";
@@ -86,7 +86,7 @@ export function CircuitCanvas() {
   const interactionRef = useRef(new CanvasInteraction());
   const sizeRef = useRef<Size>({ width: 0, height: 0 });
   const fitRequest = useCircuitStore((s) => s.fitRequest);
-  const placing = useCircuitStore((s) => s.placing);
+  const [grabbing, setGrabbing] = useState(false);
 
   useEffect(() => {
     const canvas = canvasRef.current!;
@@ -147,16 +147,26 @@ export function CircuitCanvas() {
       <canvas
         ref={canvasRef}
         aria-label="Kanvas sirkuit"
-        className={`absolute inset-0 h-full w-full touch-none select-none ${placing ? "cursor-copy" : "cursor-crosshair"}`}
+        className={`absolute inset-0 h-full w-full touch-none select-none ${grabbing ? "cursor-grabbing" : "cursor-grab"}`}
         onPointerDown={(e) => {
           (document.activeElement as HTMLElement | null)?.blur();
           e.currentTarget.setPointerCapture(e.pointerId);
+          setGrabbing(true);
           interactionRef.current.pointerDown(toLocal(e), e.pointerId);
         }}
         onPointerMove={(e) => interactionRef.current.pointerMove(toLocal(e), e.pointerId)}
-        onPointerUp={(e) => interactionRef.current.pointerUp(toLocal(e), e.pointerId)}
-        onPointerCancel={(e) => interactionRef.current.pointerUp(toLocal(e), e.pointerId)}
-        onPointerLeave={() => interactionRef.current.pointerLeave()}
+        onPointerUp={(e) => {
+          setGrabbing(false);
+          interactionRef.current.pointerUp(toLocal(e), e.pointerId);
+        }}
+        onPointerCancel={(e) => {
+          setGrabbing(false);
+          interactionRef.current.pointerUp(toLocal(e), e.pointerId);
+        }}
+        onPointerLeave={() => {
+          setGrabbing(false);
+          interactionRef.current.pointerLeave();
+        }}
         onDoubleClick={() => interactionRef.current.doubleClick()}
         onDragOver={(e) => e.preventDefault()}
         onDrop={(e) => {
