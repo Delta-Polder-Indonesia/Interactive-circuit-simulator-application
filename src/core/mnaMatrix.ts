@@ -460,15 +460,17 @@ export function solveStep(
         current: Math.abs(primaryCurrent) < CURRENT_NOISE_FLOOR ? 0 : primaryCurrent,
         power: voltage * primaryCurrent,
         overCurrent: false,
-        pinCurrents: [
-          [element.pinA, primaryCurrent],
-          [element.pinB, -primaryCurrent],
-          [element.pinC, secondaryCurrent],
-          [element.pinD, -secondaryCurrent],
-        ].reduce<Record<string, number>>((currents, [pin, value]) => {
-          currents[pin] = (currents[pin] ?? 0) + value;
+        pinCurrents: (() => {
+          const currents: Record<string, number> = {};
+          const addPinCurrent = (pin: string, value: number) => {
+            currents[pin] = (currents[pin] ?? 0) + value;
+          };
+          addPinCurrent(element.pinA, primaryCurrent);
+          addPinCurrent(element.pinB, -primaryCurrent);
+          addPinCurrent(element.pinC, secondaryCurrent);
+          addPinCurrent(element.pinD, -secondaryCurrent);
           return currents;
-        }, {}),
+        })(),
       };
       continue;
     }
