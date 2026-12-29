@@ -101,9 +101,9 @@ export const vccs: ComponentDefinition<"vccs"> = {
     ctx.stroke();
     const active = Math.abs(reading?.current ?? 0) > 1e-8;
     const color = active ? "#2563eb" : style.ink;
-    line(ctx, [[-9, 0], [9, 0]], color);
-    line(ctx, [[9, 0], [3, -5]], color);
-    line(ctx, [[9, 0], [3, 5]], color);
+    line(ctx, [[9, 0], [-9, 0]], color);
+    line(ctx, [[-9, 0], [-3, -5]], color);
+    line(ctx, [[-9, 0], [-3, 5]], color);
     line(ctx, [[-5, -25], [5, -25]], style.ink);
     line(ctx, [[0, -30], [0, -20]], style.ink);
     line(ctx, [[-5, 25], [5, 25]], style.ink);
