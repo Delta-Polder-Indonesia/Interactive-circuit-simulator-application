@@ -529,6 +529,30 @@ function toElements(component: CircuitComponent, pins: Pin[], nodeOf: PinNode): 
           onResistance: component.props.onResistance,
         }),
       ];
+    case "jfetN":
+      return [two("ds", byId("d"), byId("s"), {
+        kind: "controlledSwitch",
+        controlA: nodeOf(byId("g")),
+        controlB: nodeOf(byId("s")),
+        threshold: -component.props.pinchOffVoltage,
+        onResistance: component.props.onResistance,
+      })];
+    case "jfetP":
+      return [two("ds", byId("d"), byId("s"), {
+        kind: "controlledSwitch",
+        controlA: nodeOf(byId("s")),
+        controlB: nodeOf(byId("g")),
+        threshold: -component.props.pinchOffVoltage,
+        onResistance: component.props.onResistance,
+      })];
+    case "igbtN":
+      return [two("ce", byId("c"), byId("e"), {
+        kind: "controlledSwitch",
+        controlA: nodeOf(byId("g")),
+        controlB: nodeOf(byId("e")),
+        threshold: component.props.thresholdVoltage,
+        onResistance: component.props.onResistance,
+      })];
     case "mosfetP":
       return [
         two("ds", byId("d"), byId("s"), {
