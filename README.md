@@ -8,6 +8,7 @@ Simulator rangkaian elektronik interaktif berbasis web (React + Vite + TypeScrip
 npm ci
 npm run dev        # mode pengembangan
 npm run typecheck  # pemeriksaan tipe TypeScript
+npm test           # uji regresi solver, netlist, dan katalog
 npm run build      # build produksi ke folder dist/
 npm run preview    # pratinjau hasil build
 ```
@@ -21,7 +22,7 @@ Butuh Node.js 22 (lihat `.nvmrc`).
 Workflow **CI** berjalan pada setiap push (semua branch), setiap pull request ke `main`, dan secara manual (`workflow_dispatch`). Isinya dua job:
 
 1. **Verifikasi identitas commit** — menjalankan `scripts/verify-git-identity.mjs` terhadap commit-commit baru (rentang `base..head` pada PR/push). Wajib lolos.
-2. **Website (typecheck & build)** — `npm ci`, `npm run typecheck`, `npm run build`, lalu mengunggah `dist/` sebagai artifact.
+2. **Website (typecheck & build)** — `npm ci`, `npm run typecheck`, `npm run build`, `npm test` (uji solver/netlist/katalog), lalu mengunggah `dist/` sebagai artifact.
 
 ### Workflow Deploy (`.github/workflows/pages.yml`)
 
