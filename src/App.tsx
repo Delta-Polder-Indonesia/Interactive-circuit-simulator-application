@@ -11,7 +11,7 @@ export default function App() {
       <div className="min-w-0 md:col-span-3">
         <Toolbar />
       </div>
-      <aside className="shrink-0 border-b border-zinc-300 md:row-span-2 md:min-h-0 md:overflow-y-auto md:border-r md:border-b-0">
+      <aside className="shrink-0 border-b border-zinc-300 md:row-span-2 md:flex md:min-h-0 md:flex-col md:border-r md:border-b-0">
         <ComponentPalette />
         <PresetSelector />
       </aside>
