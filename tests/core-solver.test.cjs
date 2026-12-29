@@ -3,6 +3,7 @@ const assert = require("node:assert/strict");
 const { solveStep } = require("../.test-dist/core/mnaMatrix.js");
 const { buildNetlist } = require("../.test-dist/core/netlistBuilder.js");
 const { createComponent, getPins } = require("../.test-dist/components-catalog/index.js");
+const { CATALOG, PIN_DEFINITIONS, COMPONENT_CATEGORIES } = require("../.test-dist/components-catalog/registry.js");
 const { circuitActions, getCircuitState } = require("../.test-dist/state/circuitStore.js");
 const { SimulationEngine } = require("../.test-dist/core/simulationEngine.js");
 
@@ -170,7 +171,13 @@ test("new catalog components map to the intended electrical netlist models", () 
     }
   }
 
-  for (const type of ["transformerAirCore", "transformerFerrite", "transformerToroidal", "transformerThreePhase"]) {
+  const transformerTypes = [
+    "transformer", "transformerCore", "transformerLoops", "transformerArcs",
+    "transformerPlain", "transformerVariable", "transformerTap", "transformerThreePhase",
+    "transformerTripleCircle", "transformerTapBox", "transformerAirCore",
+    "transformerFerrite", "transformerToroidal",
+  ];
+  for (const type of transformerTypes) {
     const transformer = one(type);
     assert.equal(transformer.kind, "transformer");
     assert.notEqual(transformer.a, transformer.b);
@@ -254,4 +261,24 @@ test("SimulationEngine reset restores a fuse after the overcurrent condition is 
 
   engine.reset();
   assert.equal(engine.getState().readings.fuse.blown, false);
+});
+
+test("all catalog entries have unique category and pin registrations", () => {
+  const catalogTypes = Object.keys(CATALOG).sort();
+  const pinTypes = Object.keys(PIN_DEFINITIONS).sort();
+  const categoryTypes = COMPONENT_CATEGORIES.flatMap((group) => group.types);
+  const uniqueCategoryTypes = [...new Set(categoryTypes)].sort();
+
+  assert.equal(catalogTypes.length, 323);
+  assert.deepEqual(pinTypes, catalogTypes);
+  assert.equal(categoryTypes.length, uniqueCategoryTypes.length);
+  assert.deepEqual(uniqueCategoryTypes, catalogTypes);
+
+  for (const type of catalogTypes) {
+    const group = COMPONENT_CATEGORIES.find((item) => item.types.includes(type));
+    assert.ok(group, `${type} has no category`);
+    assert.equal(CATALOG[type].category, group.name);
+    assert.deepEqual(CATALOG[type].pins, PIN_DEFINITIONS[type]);
+    assert.ok(CATALOG[type].defaultProps);
+  }
 });
