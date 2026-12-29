@@ -74,10 +74,17 @@ function fieldEffectDraw(pChannel: boolean, insulatedGate: boolean) {
     line(ctx, [[-4, -10], [6, -16], [40, -20]], style.ink);
     line(ctx, [[-4, 10], [6, 16], [40, 20]], style.ink);
     if (!insulatedGate) {
-      const direction = pChannel ? -1 : 1;
-      line(ctx, [[-18, 0], [-5, 0]], style.ink);
-      line(ctx, [[-5, 0], [-10, -4 * direction]], style.ink);
-      line(ctx, [[-5, 0], [-10, 4 * direction]], style.ink);
+      if (pChannel) {
+        // JFET-P: panah keluar dari kanal (ujung panah mengarah ke kiri).
+        line(ctx, [[-5, 0], [-18, 0]], style.ink);
+        line(ctx, [[-18, 0], [-13, -4]], style.ink);
+        line(ctx, [[-18, 0], [-13, 4]], style.ink);
+      } else {
+        // JFET-N: panah masuk ke kanal (ujung panah mengarah ke kanan).
+        line(ctx, [[-18, 0], [-5, 0]], style.ink);
+        line(ctx, [[-5, 0], [-10, -4]], style.ink);
+        line(ctx, [[-5, 0], [-10, 4]], style.ink);
+      }
     }
     if (insulatedGate) {
       line(ctx, [[-12, -8], [-4, -8]], style.ink);
@@ -123,7 +130,7 @@ export const jfetP: ComponentDefinition<"jfetP"> = {
     { key: "pinchOffVoltage", label: "Tegangan pinch-off (|Vp|)", unit: "V", min: 0.1, max: 20, scale: "linear" },
     { key: "onResistance", label: "Resistansi kanal saat aktif", unit: "Ω", min: 0.1, max: 1e5, scale: "log" },
   ],
-  summary: (p) => `Vp −${formatSI(p.pinchOffVoltage, "V")}`,
+  summary: (p) => `Vp +${formatSI(p.pinchOffVoltage, "V")}`,
   draw: fieldEffectDraw(true, false),
 };
 
