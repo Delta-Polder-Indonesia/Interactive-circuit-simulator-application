@@ -86,7 +86,7 @@ test("autotransformer common terminal sums primary and secondary pin currents", 
   near(result.nodeVoltages[2], 5);
   const pins = result.readings.auto.pinCurrents;
   assert.ok(Object.hasOwn(pins, "auto:common"));
-  near(pins["auto:common"], pins["auto:p2"] ?? pins["auto:common"]);
+  near(pins["auto:common"], -result.readings.auto.current - pins["auto:tap"], 1e-7);
   near(Object.values(pins).reduce((sum, value) => sum + value, 0), 0, 1e-7);
 });
 
