@@ -68,7 +68,7 @@ test("ideal transformer preserves the turns ratio and power balance", () => {
   const result = solve([
     { id: "primary", label: "Vp", kind: "voltageSource", a: 1, b: 0, pinA: "vp:p", pinB: "vp:n", voltage: 10 },
     { id: "load", label: "Rs", kind: "resistor", a: 2, b: 0, pinA: "load:a", pinB: "load:b", resistance: 10 },
-    { id: "tr", label: "TR", kind: "transformer", a: 1, b: 0, c: 2, d: 0, pinA: "tr:p1", pinB: "tr:p2", pinC: "tr:s1", pinD: "tr:s2", turnsRatio: 2 },
+    { id: "tr", label: "TR", kind: "transformer", a: 1, b: 0, c: 2, d: 0, pinA: "tr:p1", pinB: "tr:p2", pinC: "tr:s1", pinD: "tr:s2", turnsRatio: 2, primaryResistance: 0, secondaryResistance: 0 },
   ], 3);
   assert.equal(result.ok, true);
   if (!result.ok) return;
@@ -82,7 +82,7 @@ test("autotransformer common terminal sums primary and secondary pin currents", 
   const result = solve([
     { id: "primary", label: "Vp", kind: "voltageSource", a: 1, b: 0, pinA: "vp:p", pinB: "vp:n", voltage: 10 },
     { id: "load", label: "Rs", kind: "resistor", a: 2, b: 0, pinA: "load:a", pinB: "load:b", resistance: 10 },
-    { id: "auto", label: "AT", kind: "transformer", a: 1, b: 0, c: 2, d: 0, pinA: "auto:p1", pinB: "auto:common", pinC: "auto:tap", pinD: "auto:common", turnsRatio: 0.5 },
+    { id: "auto", label: "AT", kind: "transformer", a: 1, b: 0, c: 2, d: 0, pinA: "auto:p1", pinB: "auto:common", pinC: "auto:tap", pinD: "auto:common", turnsRatio: 0.5, primaryResistance: 0, secondaryResistance: 0 },
   ], 3);
   assert.equal(result.ok, true);
   if (!result.ok) return;
@@ -94,6 +94,27 @@ test("autotransformer common terminal sums primary and secondary pin currents", 
   near(pins["auto:common"], -result.readings.auto.current - pins["auto:tap"], 1e-7);
   near(Object.values(pins).reduce((sum, value) => sum + value, 0), 0, 1e-7);
   near(result.readings.auto.power, 0, 1e-5);
+});
+
+test("transformer winding resistance drops voltage and absorbs the copper loss", () => {
+  const run = (primaryResistance, secondaryResistance) => solve([
+    { id: "primary", label: "Vp", kind: "voltageSource", a: 1, b: 0, pinA: "vp:p", pinB: "vp:n", voltage: 10 },
+    { id: "load", label: "Rs", kind: "resistor", a: 2, b: 0, pinA: "load:a", pinB: "load:b", resistance: 100 },
+    { id: "tr", label: "TR", kind: "transformer", a: 1, b: 0, c: 2, d: 0, pinA: "tr:p1", pinB: "tr:p2", pinC: "tr:s1", pinD: "tr:s2", turnsRatio: 1, primaryResistance, secondaryResistance },
+  ], 3);
+  // Resistansi lilitan 100 Ω terhadap beban 100 Ω membagi tegangan menjadi dua;
+  // daya yang diserap transformator = rugi tembaga I²R = 0,05² × 100 = 0,25 W.
+  const byPrimary = run(100, 0);
+  assert.equal(byPrimary.ok, true);
+  if (!byPrimary.ok) return;
+  near(byPrimary.nodeVoltages[2], 5, 1e-6);
+  near(byPrimary.readings.tr.power, 0.25, 1e-6);
+
+  const bySecondary = run(0, 100);
+  assert.equal(bySecondary.ok, true);
+  if (!bySecondary.ok) return;
+  near(bySecondary.nodeVoltages[2], 5, 1e-6);
+  near(bySecondary.readings.tr.power, 0.25, 1e-6);
 });
 
 test("normally-on N-channel JFET model cuts off below negative pinch-off", () => {
@@ -241,6 +262,27 @@ test("SPST variant toggle updates the selected component by its component ID", (
   circuitActions.toggleSwitch(added.id);
   const restored = getCircuitState().components.find((item) => item.id === added.id);
   assert.equal(restored.props.closed, initial);
+});
+
+test("transformer turns settings stay in sync with the turns ratio", () => {
+  circuitActions.addComponent("transformer", { x: 0, y: 0 });
+  const added = getCircuitState().components.at(-1);
+  assert.ok(added);
+  assert.equal(added.props.primaryTurns, 100);
+  assert.equal(added.props.secondaryTurns, 50);
+  assert.equal(added.props.turnsRatio, 0.5);
+
+  circuitActions.updateProps(added.id, { secondaryTurns: 25 });
+  let current = getCircuitState().components.find((item) => item.id === added.id);
+  assert.equal(current.props.turnsRatio, 0.25);
+
+  circuitActions.updateProps(added.id, { primaryTurns: 200 });
+  current = getCircuitState().components.find((item) => item.id === added.id);
+  assert.equal(current.props.turnsRatio, 0.125);
+
+  circuitActions.updateProps(added.id, { turnsRatio: 2 });
+  current = getCircuitState().components.find((item) => item.id === added.id);
+  assert.equal(current.props.secondaryTurns, 400);
 });
 
 test("SimulationEngine reset restores a fuse after the overcurrent condition is removed", () => {

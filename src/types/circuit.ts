@@ -28,7 +28,18 @@ export interface CapacitorProps { capacitance: number; initialVoltage: number }
 export interface VariableCapacitorProps { capacitance: number }
 export interface InductorProps { inductance: number }
 export interface VariableInductorProps { inductance: number }
-export interface TransformerProps { turnsRatio: number }
+export interface TransformerProps {
+  /** Rasio belitan n = Ns/Np (disinkronkan dari primaryTurns/secondaryTurns). */
+  turnsRatio: number;
+  /** Jumlah lilitan primer Np (autotransformator: total lilitan p1–common). */
+  primaryTurns: number;
+  /** Jumlah lilitan sekunder Ns (autotransformator: lilitan tap–common). */
+  secondaryTurns: number;
+  /** Resistansi lilitan primer (Ω); 0 = ideal tanpa rugi tembaga. */
+  primaryResistance: number;
+  /** Resistansi lilitan sekunder (Ω); 0 = ideal tanpa rugi tembaga. */
+  secondaryResistance: number;
+}
 export interface RlLoadProps { resistance: number; inductance: number }
 export interface SwitchProps { closed: boolean }
 export interface RotaryProps { position: string }
@@ -85,7 +96,7 @@ export interface ComponentPropsMap {
   variableCapacitor: { capacitance: number };
   variableInductor: { inductance: number };
   crystal: { frequency: number; capacitance: number; resistance: number };
-  transformer: { turnsRatio: number };
+  transformer: TransformerProps;
   transformerAirCore: TransformerProps;
   transformerFerrite: TransformerProps;
   transformerToroidal: TransformerProps;
@@ -511,6 +522,9 @@ export type NetlistElement =
       pinC: string;
       pinD: string;
       turnsRatio: number;
+      /** Resistansi lilitan primer/sekunder (Ω); 0 = ideal. */
+      primaryResistance: number;
+      secondaryResistance: number;
     })
   | (TwoTerminal & {
       kind: "flipFlop";

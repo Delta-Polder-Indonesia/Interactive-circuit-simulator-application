@@ -139,7 +139,24 @@ export const circuitActions = {
   },
   updateProps<K extends ComponentType>(id: string, patch: Partial<ComponentPropsMap[K]>): void {
     setState({
-      components: replaceComponent(id, (c) => ({ ...c, props: { ...c.props, ...patch } }) as CircuitComponent),
+      components: replaceComponent(id, (c) => {
+        const props = { ...c.props, ...patch } as Record<string, unknown>;
+        // Transformator: rasio belitan disinkronkan dengan jumlah lilitan.
+        // Mengubah Np/Ns menghitung ulang rasio; mengubah rasio memperbarui Ns.
+        if ("primaryTurns" in props && "secondaryTurns" in props) {
+          const primaryTurns = Math.max(1, Math.round(Number(props.primaryTurns) || 1));
+          let secondaryTurns = Math.max(1, Math.round(Number(props.secondaryTurns) || 1));
+          props.primaryTurns = primaryTurns;
+          if ("primaryTurns" in patch || "secondaryTurns" in patch) {
+            props.secondaryTurns = secondaryTurns;
+            props.turnsRatio = secondaryTurns / primaryTurns;
+          } else if ("turnsRatio" in patch) {
+            secondaryTurns = Math.max(1, Math.round(Number(props.turnsRatio) * primaryTurns));
+            props.secondaryTurns = secondaryTurns;
+          }
+        }
+        return { ...c, props } as CircuitComponent;
+      }),
     });
   },
   toggleSwitch(id: string): void {

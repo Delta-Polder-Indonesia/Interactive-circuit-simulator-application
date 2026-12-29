@@ -159,6 +159,8 @@ function toElements(component: CircuitComponent, pins: Pin[], nodeOf: PinNode): 
       pinC: tap.key,
       pinD: common.key,
       turnsRatio: (component.props as { turnsRatio: number }).turnsRatio,
+      primaryResistance: (component.props as { primaryResistance?: number }).primaryResistance ?? 0,
+      secondaryResistance: (component.props as { secondaryResistance?: number }).secondaryResistance ?? 0,
     } as NetlistElement];
   }
   if (TRANSFORMER_VARIANT_TYPES.has(component.type)) {
@@ -180,6 +182,8 @@ function toElements(component: CircuitComponent, pins: Pin[], nodeOf: PinNode): 
         pinC: s1.key,
         pinD: s2.key,
         turnsRatio: (component.props as { turnsRatio: number }).turnsRatio,
+        primaryResistance: (component.props as { primaryResistance?: number }).primaryResistance ?? 0,
+        secondaryResistance: (component.props as { secondaryResistance?: number }).secondaryResistance ?? 0,
       } as NetlistElement,
     ];
   }
@@ -612,6 +616,8 @@ function toElements(component: CircuitComponent, pins: Pin[], nodeOf: PinNode): 
           pinC: s1.key,
           pinD: s2.key,
           turnsRatio: component.props.turnsRatio,
+          primaryResistance: component.props.primaryResistance ?? 0,
+          secondaryResistance: component.props.secondaryResistance ?? 0,
         } as NetlistElement,
       ];
     }
