@@ -9,7 +9,7 @@
     "preview": "vite preview",
     "typecheck": "tsc --noEmit",
     "verify-identity": "node scripts/verify-git-identity.mjs",
-    "test": "tsc -p tsconfig.test.json && node --test tests/*.test.cjs"
+    "test": "tsc -p tsconfig.test.json && node -e \"require('node:fs').writeFileSync('.test-dist/package.json', JSON.stringify({ type: 'commonjs' }))\" && node --test tests/*.test.cjs"
   },
   "dependencies": {
     "clsx": "2.1.1",
